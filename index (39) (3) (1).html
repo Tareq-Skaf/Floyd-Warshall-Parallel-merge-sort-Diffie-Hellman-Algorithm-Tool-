@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSD 404 – Algorithms II | Spring 2026</title>
+<style>
+/* ============================================================
+   GLOBAL RESET & CSS VARIABLES
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-base:    #0b0e14;
+  --bg-panel:   #111520;
+  --bg-card:    #161c2a;
+  --bg-hover:   #1d2538;
+  --border:     #252d42;
+  --border-hi:  #3a4560;
+
+  --text-primary:   #e8eaf2;
+  --text-secondary: #8a94b0;
+  --text-muted:     #4e5875;
+
+  --accent-blue:    #4a9eff;
+  --accent-cyan:    #00d4ff;
+  --accent-green:   #3dffa0;
+  --accent-yellow:  #ffd166;
+  --accent-orange:  #ff9f4a;
+  --accent-red:     #ff5577;
+  --accent-purple:  #b87fff;
+  --accent-pink:    #ff6eb4;
+
+  --fw-k:     #ffd166;
+  --fw-i:     #4a9eff;
+  --fw-j:     #3dffa0;
+  --fw-update:#ff9f4a;
+  --fw-path:  #b87fff;
+  --fw-inf:   #4e5875;
+  --fw-neg:   #ff5577;
+
+  --ms-split: #4a9eff;
+  --ms-merge: #3dffa0;
+  --ms-proc:  #ffd166;
+  --ms-done:  #b87fff;
+  --ms-comp:  #ff9f4a;
+
+  --dh-alice: #4a9eff;
+  --dh-bob:   #3dffa0;
+  --dh-pub:   #ffd166;
+  --dh-priv:  #ff6eb4;
+  --dh-eve:   #ff5577;
+  --dh-shared:#b87fff;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow:    0 4px 24px rgba(0,0,0,0.5);
+
+  --mono: 'Courier New', 'Consolas', monospace;
+  --sans: 'Segoe UI', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.app-header {
+  background: linear-gradient(135deg, #0d1220 0%, #111828 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-logo {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 16px; flex-shrink: 0;
+}
+.header-titles { flex: 1; }
+.header-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.header-subtitle { font-size: 11px; color: var(--text-secondary); }
+.header-badge {
+  background: rgba(74,158,255,0.15);
+  border: 1px solid rgba(74,158,255,0.3);
+  color: var(--accent-blue);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px; font-weight: 600;
+}
+
+/* ============================================================
+   TAB BAR
+   ============================================================ */
+.tab-bar {
+  display: flex;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  overflow-x: auto;
+}
+.tab-btn {
+  padding: 12px 20px;
+  background: none; border: none;
+  color: var(--text-secondary);
+  font-family: var(--sans);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+.tab-badge {
+  background: rgba(74,158,255,0.15);
+  color: var(--accent-blue);
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 10px;
+}
+.tab-btn:nth-child(2) .tab-badge { background: rgba(61,255,160,0.12); color: var(--accent-green); }
+.tab-btn:nth-child(3) .tab-badge { background: rgba(184,127,255,0.12); color: var(--accent-purple); }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.part-container {
+  display: none;
+  min-height: calc(100vh - 120px);
+}
+.part-container.active { display: flex; flex-direction: row; }
+
+.left-panel {
+  width: 420px; min-width: 320px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+  gap: 0;
+}
+.right-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+/* ============================================================
+   LEFT PANEL SECTIONS
+   ============================================================ */
+.lp-section {
+  border-bottom: 1px solid var(--border);
+  padding: 16px;
+}
+.lp-section:last-child { border-bottom: none; }
+.lp-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-muted);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.lp-label::before {
+  content: '';
+  display: inline-block;
+  width: 3px; height: 10px;
+  background: var(--accent-blue);
+  border-radius: 2px;
+}
+
+/* ============================================================
+   INPUTS
+   ============================================================ */
+textarea, input[type="text"], input[type="number"], select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px 10px;
+  width: 100%;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+textarea:focus, input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+}
+input[type="range"] {
+  width: 100%; cursor: pointer;
+  accent-color: var(--accent-blue);
+}
+.input-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.input-row label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; min-width: 60px; }
+.input-row input, .input-row select { flex: 1; }
+.speed-display {
+  font-size: 11px; color: var(--accent-blue); font-weight: 700;
+  min-width: 36px; text-align: right;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--border-hi); }
+.btn-primary { background: var(--accent-blue); border-color: var(--accent-blue); color: #000; font-weight: 700; }
+.btn-primary:hover { filter: brightness(1.15); }
+.btn-success { background: var(--accent-green); border-color: var(--accent-green); color: #000; font-weight: 700; }
+.btn-success:hover { filter: brightness(1.1); }
+.btn-warn { background: var(--accent-yellow); border-color: var(--accent-yellow); color: #000; font-weight: 700; }
+.btn-warn:hover { filter: brightness(1.1); }
+.btn-danger { background: var(--accent-red); border-color: var(--accent-red); color: #fff; font-weight: 700; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.playback-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 8px; }
+.playback-grid .btn { padding: 7px 4px; font-size: 11px; justify-content: center; }
+
+/* ============================================================
+   STATUS & COUNTERS
+   ============================================================ */
+.status-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.3s;
+}
+.status-dot.idle   { background: var(--text-muted); }
+.status-dot.ready  { background: var(--accent-blue); box-shadow: 0 0 6px var(--accent-blue); }
+.status-dot.playing{ background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); animation: pulse 1s infinite; }
+.status-dot.paused { background: var(--accent-yellow); box-shadow: 0 0 6px var(--accent-yellow); }
+.status-dot.done   { background: var(--accent-purple); box-shadow: 0 0 6px var(--accent-purple); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.status-label { font-size: 12px; font-weight: 600; }
+.step-counter { margin-left: auto; font-size: 11px; color: var(--text-secondary); font-family: var(--mono); }
+
+.counters-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.counter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.counter-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.counter-value { font-size: 18px; font-weight: 700; color: var(--accent-blue); font-family: var(--mono); }
+
+/* ============================================================
+   PSEUDOCODE
+   ============================================================ */
+.pseudocode {
+  background: #080b12;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-x: auto;
+  max-height: 260px; overflow-y: auto;
+}
+.pc-line {
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: pre;
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.pc-line:hover { background: var(--bg-hover); }
+.pc-line.active { background: rgba(74,158,255,0.18); border-left: 2px solid var(--accent-blue); }
+.pc-line .lnum { color: var(--text-muted); min-width: 22px; user-select: none; flex-shrink: 0; }
+.pc-line .lcode { color: var(--text-primary); }
+.pc-line.active .lcode { color: var(--accent-cyan); }
+.pc-tooltip {
+  position: absolute;
+  background: #1d2538;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 11px; color: var(--text-primary);
+  max-width: 260px;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.15s;
+  font-family: var(--sans);
+}
+.pc-tooltip.visible { opacity: 1; }
+
+/* ============================================================
+   RIGHT PANEL CARDS
+   ============================================================ */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.card-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+}
+.card-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 14px 16px; }
+.card-body.no-pad { padding: 0; }
+
+/* ============================================================
+   LEGEND
+   ============================================================ */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.2);
+  border-top: 1px solid var(--border);
+}
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* ============================================================
+   STEP EXPLANATION
+   ============================================================ */
+.step-explanation {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-blue);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 13px; color: var(--text-primary);
+  min-height: 50px;
+}
+
+/* ============================================================
+   HISTORY TABLE
+   ============================================================ */
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px; font-family: var(--mono);
+}
+.history-table th {
+  background: var(--bg-base);
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px;
+  padding: 6px 10px; text-align: left;
+  position: sticky; top: 0;
+}
+.history-table td { padding: 5px 10px; color: var(--text-secondary); }
+.history-table tr { cursor: pointer; transition: background 0.15s; border-bottom: 1px solid var(--border); }
+.history-table tr:hover td { background: var(--bg-hover); color: var(--text-primary); }
+.history-table tr.current td { background: rgba(74,158,255,0.1); color: var(--accent-blue); }
+.history-scroll { max-height: 200px; overflow-y: auto; }
+
+/* ============================================================
+   COLLAPSIBLE
+   ============================================================ */
+.collapsible-header {
+  padding: 12px 16px;
+  background: var(--bg-panel);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 600;
+  transition: background 0.15s;
+}
+.collapsible-header:hover { background: var(--bg-hover); }
+.collapsible-arrow { transition: transform 0.25s; font-size: 10px; }
+.collapsible-header.open .collapsible-arrow { transform: rotate(180deg); }
+.collapsible-body {
+  display: none; padding: 14px 16px;
+  font-size: 12.5px; color: var(--text-secondary); line-height: 1.7;
+}
+.collapsible-body.open { display: block; }
+
+/* ============================================================
+   KEY CONCEPTS
+   ============================================================ */
+.concepts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.concept-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+.concept-title { font-size: 11px; font-weight: 700; color: var(--accent-yellow); margin-bottom: 4px; }
+.concept-body { font-size: 11px; color: var(--text-secondary); }
+.concept-formula {
+  font-family: var(--mono); font-size: 12px;
+  color: var(--accent-cyan);
+  background: rgba(0,212,255,0.06);
+  padding: 4px 8px; border-radius: 4px;
+  margin-top: 4px; display: block;
+}
+
+/* ============================================================
+   SVG VISUALIZATION
+   ============================================================ */
+.viz-svg {
+  width: 100%; display: block;
+  background: #080b12;
+  border-radius: var(--radius-sm);
+}
+.viz-container {
+  position: relative;
+  background: #080b12;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* ============================================================
+   MATRIX
+   ============================================================ */
+.matrix-wrap { overflow-x: auto; }
+.matrix-table {
+  border-collapse: collapse; font-family: var(--mono); font-size: 12px;
+  margin: 0 auto;
+}
+.matrix-table th {
+  background: var(--bg-base); color: var(--text-muted);
+  padding: 4px 12px; font-size: 11px; text-align: center;
+}
+.matrix-table td {
+  padding: 6px 14px; text-align: center;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  transition: all 0.3s;
+  min-width: 50px;
+}
+.matrix-table td.cell-inf { color: var(--fw-inf); }
+.matrix-table td.cell-k { background: rgba(255,209,102,0.12); color: var(--fw-k); border-color: var(--fw-k); }
+.matrix-table td.cell-i { background: rgba(74,158,255,0.12); color: var(--fw-i); border-color: var(--fw-i); }
+.matrix-table td.cell-j { background: rgba(61,255,160,0.12); color: var(--fw-j); border-color: var(--fw-j); }
+.matrix-table td.cell-updated { background: rgba(255,159,74,0.18); color: var(--fw-update); border-color: var(--fw-update); }
+.matrix-table td.cell-neg { background: rgba(255,85,119,0.18); color: var(--fw-neg); border-color: var(--fw-neg); }
+.matrix-table td.cell-diagonal { background: rgba(255,255,255,0.03); }
+.matrix-table td.cell-path { background: rgba(184,127,255,0.15); color: var(--fw-path); }
+
+/* ============================================================
+   RECURRENCE BOX
+   ============================================================ */
+.recurrence-box {
+  background: #080b12;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-family: var(--mono); font-size: 12px;
+}
+.rec-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; flex-wrap: wrap; }
+.rec-label { color: var(--text-muted); min-width: 90px; font-size: 11px; }
+.rec-val { font-weight: 700; padding: 2px 8px; border-radius: 3px; }
+.rec-val.rv-ij { background: rgba(74,158,255,0.15); color: var(--fw-i); }
+.rec-val.rv-ik { background: rgba(255,209,102,0.12); color: var(--fw-k); }
+.rec-val.rv-kj { background: rgba(61,255,160,0.12); color: var(--fw-j); }
+.rec-val.rv-sum { background: rgba(255,159,74,0.12); color: var(--fw-update); }
+.rec-val.rv-min { background: rgba(184,127,255,0.15); color: var(--fw-path); }
+.rec-val.rv-new { background: rgba(61,255,160,0.2); color: var(--accent-green); }
+.rec-val.rv-no { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+
+/* ============================================================
+   PARALLEL MERGE SORT
+   ============================================================ */
+.gantt-row { display: flex; height: 22px; margin-bottom: 3px; align-items: center; gap: 4px; }
+.gantt-label { font-size: 10px; color: var(--text-muted); font-family: var(--mono); min-width: 40px; }
+.gantt-bar-area { flex: 1; display: flex; gap: 1px; }
+.gantt-cell {
+  flex: 1; border-radius: 2px; height: 100%;
+  transition: background 0.3s;
+}
+.gantt-cell.active { background: var(--ms-proc); }
+.gantt-cell.merge  { background: var(--ms-merge); }
+.gantt-cell.idle   { background: var(--bg-base); border: 1px solid var(--border); }
+.gantt-cell.done   { background: var(--ms-done); }
+
+/* ============================================================
+   DIFFIE-HELLMAN
+   ============================================================ */
+.dh-layout {
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  gap: 10px; align-items: start;
+}
+.dh-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+.dh-panel.alice { border-top: 3px solid var(--dh-alice); }
+.dh-panel.bob   { border-top: 3px solid var(--dh-bob); }
+.dh-panel.channel { border-top: 3px solid var(--dh-pub); }
+.dh-panel-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.dh-panel.alice .dh-panel-title { color: var(--dh-alice); }
+.dh-panel.bob   .dh-panel-title { color: var(--dh-bob); }
+.dh-value-row { display: flex; justify-content: space-between; align-items: center; margin: 5px 0; font-size: 12px; }
+.dh-value-label { color: var(--text-secondary); }
+.dh-value-val { font-family: var(--mono); font-weight: 700; color: var(--text-primary); }
+.dh-value-val.pub  { color: var(--dh-pub); }
+.dh-value-val.priv { color: var(--dh-priv); }
+.dh-value-val.alice{ color: var(--dh-alice); }
+.dh-value-val.bob  { color: var(--dh-bob); }
+.dh-value-val.shared{ color: var(--dh-shared); font-size: 16px; }
+.dh-value-val.hidden{ color: var(--text-muted); font-style: italic; }
+.dh-channel-msg {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-family: var(--mono); font-size: 11px;
+  margin-top: 6px;
+  color: var(--dh-pub);
+}
+.msg-animated {
+  animation: msgSlide 0.4s ease-out;
+}
+@keyframes msgSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.sqm-row { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; margin: 3px 0; }
+.sqm-bit  { background: rgba(255,209,102,0.15); color: var(--accent-yellow); padding: 1px 6px; border-radius: 3px; }
+.sqm-op   { color: var(--text-muted); font-size: 10px; min-width: 60px; }
+.sqm-val  { color: var(--accent-cyan); font-weight: 700; }
+.sqm-row.active-row { background: rgba(74,158,255,0.08); border-radius: 3px; }
+
+/* ============================================================
+   COLOR MIXING ANALOGY
+   ============================================================ */
+.color-mix-svg { width: 100%; max-width: 400px; display: block; margin: 0 auto; }
+
+/* ============================================================
+   WORKED EXAMPLE
+   ============================================================ */
+.worked-example {
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 12px;
+}
+.we-step { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.we-step:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.we-label { font-weight: 700; color: var(--accent-yellow); margin-bottom: 2px; }
+.we-content { color: var(--text-secondary); font-family: var(--mono); }
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px; font-weight: 700;
+}
+.tag-clo { background: rgba(74,158,255,0.15); color: var(--accent-blue); }
+.tag-complexity {
+  font-family: var(--mono); font-size: 11px;
+  background: rgba(0,0,0,0.3); padding: 2px 8px; border-radius: 4px;
+  color: var(--accent-cyan);
+}
+.info-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--text-secondary);
+}
+.highlight-box {
+  background: rgba(74,158,255,0.06);
+  border: 1px solid rgba(74,158,255,0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12px; color: var(--text-secondary);
+}
+.error-msg { color: var(--accent-red); font-size: 11px; margin-top: 4px; }
+.success-msg { color: var(--accent-green); font-size: 11px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 980px) {
+  .part-container.active { flex-direction: column; }
+  .left-panel { width: 100%; min-width: unset; border-right: none; border-bottom: 1px solid var(--border); max-height: 60vh; }
+  .right-panel { padding: 12px; }
+  .concepts-grid { grid-template-columns: 1fr; }
+  .dh-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .preset-grid { grid-template-columns: 1fr; }
+  .counters-grid { grid-template-columns: 1fr; }
+  .card-header { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-logo">Σ</div>
+  <div class="header-titles">
+    <div class="header-title">BSD 404 – Algorithms II</div>
+    <div class="header-subtitle">Interactive Teaching Visualization · Spring 2026</div>
+  </div>
+  <span class="header-badge">Spring 2026</span>
+</header>
+
+<!-- TAB BAR -->
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(0)">
+    <span>⬡</span> Floyd-Warshall <span class="tab-badge">CLO-1</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab(1)">
+    <span>⧖</span> Parallel Merge Sort <span class="tab-badge">CLO-2</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab(2)">
+    <span>🔐</span> Diffie-Hellman <span class="tab-badge">CLO-3</span>
+  </button>
+</nav>
+
+<!-- ============================================================
+     PART 1: FLOYD-WARSHALL
+     ============================================================ -->
+<div class="part-container active" id="part-fw">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="lp-section">
+      <div class="lp-label">Graph Input (Edge List)</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Format: <code>i j weight</code> per line (0-indexed vertices)</div>
+      <textarea id="fw-input" rows="6" placeholder="0 1 3&#10;0 2 8&#10;1 2 2&#10;2 3 1&#10;1 3 6">0 1 3
+0 2 8
+1 2 2
+2 3 1
+1 3 6</textarea>
+      <div class="input-row" style="margin-top:8px;">
+        <label>Vertices:</label>
+        <input type="number" id="fw-vertices" value="4" min="2" max="7" style="width:70px;">
+      </div>
+      <div id="fw-input-error" class="error-msg"></div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Presets</div>
+      <div class="preset-grid">
+        <button class="btn btn-sm" onclick="fwPreset(0)">✦ Positive Weights</button>
+        <button class="btn btn-sm" onclick="fwPreset(1)">⊖ Negative Edges</button>
+        <button class="btn btn-sm" onclick="fwPreset(2)">⚠ Negative Cycle</button>
+        <button class="btn btn-sm" onclick="fwPreset(3)">★ Dense Graph</button>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Speed</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="range" id="fw-speed" min="1" max="8" value="4" oninput="updateSpeedLabel('fw')">
+        <span class="speed-display" id="fw-speed-label">1x</span>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Playback</div>
+      <div class="playback-grid">
+        <button class="btn btn-primary btn-sm" onclick="fwBuild()">Build</button>
+        <button class="btn btn-sm" onclick="fwStep(-1)">◀</button>
+        <button class="btn btn-success btn-sm" onclick="fwPlay()">▶ Play</button>
+        <button class="btn btn-sm" onclick="fwStep(1)" style="background:rgba(0,212,255,0.15);border-color:var(--accent-cyan);color:var(--accent-cyan);">▶| Step</button>
+        <button class="btn btn-warn btn-sm" onclick="fwPause()">⏸</button>
+        <button class="btn btn-danger btn-sm" onclick="fwReset()">↺</button>
+      </div>
+      <div class="status-bar">
+        <div class="status-dot idle" id="fw-status-dot"></div>
+        <span class="status-label" id="fw-status-label">Idle</span>
+        <span class="step-counter" id="fw-step-counter">Step 0 / 0</span>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Live Statistics</div>
+      <div class="counters-grid">
+        <div class="counter-card">
+          <div class="counter-label">K Phases</div>
+          <div class="counter-value" id="fw-cnt-k">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Cells Checked</div>
+          <div class="counter-value" id="fw-cnt-cells">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Updates</div>
+          <div class="counter-value" id="fw-cnt-updates">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Neg Cycle</div>
+          <div class="counter-value" id="fw-cnt-neg" style="color:var(--accent-green)">None</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Pseudocode</div>
+      <div class="pseudocode" id="fw-pseudocode"></div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Step History</div>
+      <div class="history-scroll">
+        <table class="history-table">
+          <thead><tr><th>#</th><th>k</th><th>i</th><th>j</th><th>Action</th></tr></thead>
+          <tbody id="fw-history"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <!-- Overview -->
+    <div class="card">
+      <div class="collapsible-header open" onclick="toggleCollapsible(this)">
+        <span>📚 Floyd-Warshall: Algorithm Overview</span>
+        <span class="collapsible-arrow">▼</span>
+      </div>
+      <div class="collapsible-body open">
+        <p><strong>Floyd-Warshall</strong> solves the <em>All-Pairs Shortest Paths (APSP)</em> problem: given a weighted graph, find the shortest path between every pair of vertices simultaneously.</p>
+        <br>
+        <p><strong>Core idea (Dynamic Programming):</strong> For each intermediate vertex <em>k</em>, ask: "Is going through vertex k shorter than the current known path?" The recurrence is:</p>
+        <span class="concept-formula">d[i][j] = min(d[i][j],  d[i][k] + d[k][j])</span>
+        <br>
+        <p>After considering all intermediate vertices k = 0..V-1, the matrix holds the true shortest distances. Negative cycles (where a path has negative total weight) are detected when any diagonal element becomes negative.</p>
+        <br>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <span class="info-pill">⏱ Time: O(V³)</span>
+          <span class="info-pill">💾 Space: O(V²)</span>
+          <span class="info-pill">✓ Handles negative edges</span>
+          <span class="info-pill">✗ No negative cycles</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Viz Row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <!-- Graph SVG -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🕸 Graph</span>
+          <span class="tag tag-clo">CLO-1</span>
+        </div>
+        <div class="card-body no-pad viz-container">
+          <svg class="viz-svg" id="fw-graph-svg" viewBox="0 0 300 260"></svg>
+        </div>
+      </div>
+      <!-- Recurrence Box -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">∿ Recurrence</span>
+          <span class="tag-complexity">d[i][j] = min(d[i][j], d[i][k]+d[k][j])</span>
+        </div>
+        <div class="card-body">
+          <div class="recurrence-box" id="fw-recurrence">
+            <div style="color:var(--text-muted);font-size:12px;">Awaiting computation...</div>
+          </div>
+          <div id="fw-complexity-compare" style="margin-top:10px;">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Complexity Comparison:</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-family:var(--mono);color:var(--accent-blue)">Floyd-Warshall: O(V³)</span>
+              <span style="font-size:11px;font-family:var(--mono);color:var(--accent-yellow)">Dijkstra×V: O(V(V+E)logV)</span>
+            </div>
+          </div>
+
+          <!-- Step Explanation -->
+          <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+              <span style="display:inline-block;width:3px;height:10px;background:var(--accent-cyan);border-radius:2px;"></span>
+              Step Explanation
+            </div>
+            <div id="fw-explanation" style="
+              background: rgba(0,212,255,0.04);
+              border: 1px solid rgba(0,212,255,0.15);
+              border-left: 3px solid var(--accent-cyan);
+              border-radius: var(--radius-sm);
+              padding: 12px 14px;
+              font-size: 13px;
+              color: var(--text-primary);
+              line-height: 1.75;
+              min-height: 60px;
+            ">
+              Click <strong>Build</strong> then <strong>▶ Play</strong> or <strong>▶| Step</strong> to start the visualization.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Distance Matrix -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📊 Distance Matrix  <span style="font-size:11px;color:var(--text-muted)">d[i][j] = shortest path from i to j using vertices 0..k</span></span>
+        <div>
+          <span id="fw-k-label" style="font-family:var(--mono);font-size:12px;color:var(--fw-k);">k = —</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="matrix-wrap" id="fw-dist-matrix"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fw-k)"></div>Intermediate k</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fw-i)"></div>Source i (row)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fw-j)"></div>Dest j (col)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fw-update)"></div>Updated</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fw-neg)"></div>Neg Cycle</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fw-path)"></div>Path</div>
+      </div>
+    </div>
+
+    <!-- Predecessor Matrix -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🗺 Predecessor Matrix</span>
+        <span style="font-size:11px;color:var(--text-secondary)">π[i][j] = last intermediate vertex on shortest path i→j</span>
+      </div>
+      <div class="card-body">
+        <div class="matrix-wrap" id="fw-pred-matrix"></div>
+      </div>
+    </div>
+
+    <!-- Key Concepts -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">💡 Key Concepts</span></div>
+      <div class="card-body">
+        <div class="concepts-grid">
+          <div class="concept-card">
+            <div class="concept-title">All-Pairs Shortest Paths</div>
+            <div class="concept-body">Unlike Dijkstra (single-source), FW computes shortest paths for ALL pairs simultaneously.</div>
+            <span class="concept-formula">d[i][j] ∀ i,j ∈ V</span>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">DP Optimal Substructure</div>
+            <div class="concept-body">If k is on the optimal path i→j, then the sub-paths i→k and k→j must also be optimal.</div>
+            <span class="concept-formula">Bellman's principle</span>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Negative Cycle Detection</div>
+            <div class="concept-body">After FW completes, if d[v][v] &lt; 0 for any vertex v, a negative cycle exists.</div>
+            <span class="concept-formula">d[v][v] &lt; 0 ⟹ neg-cycle</span>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Path Reconstruction</div>
+            <div class="concept-body">The predecessor matrix π allows tracing back the actual shortest path, not just the distance.</div>
+            <span class="concept-formula">π[i][j] = last hop before j</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Worked Example -->
+    <div class="card">
+      <div class="collapsible-header" onclick="toggleCollapsible(this)">
+        <span>📝 Worked Example (4-vertex graph)</span>
+        <span class="collapsible-arrow">▼</span>
+      </div>
+      <div class="collapsible-body">
+        <div class="worked-example">
+          <div class="we-step">
+            <div class="we-label">Initial Graph</div>
+            <div class="we-content">Edges: 0→1 (3), 0→2 (8), 1→2 (2), 2→3 (1), 1→3 (6)<br>d[0][1]=3, d[0][2]=8, d[1][2]=2, d[2][3]=1, d[1][3]=6</div>
+          </div>
+          <div class="we-step">
+            <div class="we-label">k=0 (through vertex 0)</div>
+            <div class="we-content">Check: can any pair be improved via vertex 0?<br>e.g. d[1][2]: current=2, via 0: d[1][0]+d[0][2]=∞ → no update</div>
+          </div>
+          <div class="we-step">
+            <div class="we-label">k=1 (through vertex 1)</div>
+            <div class="we-content">d[0][2]: current=8, via 1: d[0][1]+d[1][2]=3+2=5 → UPDATE to 5<br>d[0][3]: current=∞, via 1: d[0][1]+d[1][3]=3+6=9 → UPDATE to 9</div>
+          </div>
+          <div class="we-step">
+            <div class="we-label">k=2 (through vertex 2)</div>
+            <div class="we-content">d[0][3]: current=9, via 2: d[0][2]+d[2][3]=5+1=6 → UPDATE to 6<br>d[1][3]: current=6, via 2: d[1][2]+d[2][3]=2+1=3 → UPDATE to 3</div>
+          </div>
+          <div class="we-step">
+            <div class="we-label">k=3 (through vertex 3)</div>
+            <div class="we-content">No improvements since 3 is a leaf node with no outgoing edges.<br>Final d[0][3]=6, d[1][3]=3 ✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PART 2: PARALLEL MERGE SORT
+     ============================================================ -->
+<div class="part-container" id="part-ms">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="lp-section">
+      <div class="lp-label">Array Input</div>
+      <input type="text" id="ms-input" value="8 3 1 7 4 9 2 6" placeholder="Space-separated integers">
+      <div class="input-row" style="margin-top:8px;">
+        <label>Processors:</label>
+        <input type="number" id="ms-procs" value="4" min="1" max="8">
+      </div>
+      <div id="ms-input-error" class="error-msg"></div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Presets</div>
+      <div class="preset-grid">
+        <button class="btn btn-sm" onclick="msPreset(0)">🎲 Random (8)</button>
+        <button class="btn btn-sm" onclick="msPreset(1)">↗ Nearly Sorted</button>
+        <button class="btn btn-sm" onclick="msPreset(2)">↘ Reversed</button>
+        <button class="btn btn-sm" onclick="msPreset(3)">★ 16 Elements</button>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Speed</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="range" id="ms-speed" min="1" max="8" value="3" oninput="updateSpeedLabel('ms')">
+        <span class="speed-display" id="ms-speed-label">0.75x</span>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Playback</div>
+      <div class="playback-grid">
+        <button class="btn btn-primary btn-sm" onclick="msBuild()">Build</button>
+        <button class="btn btn-sm" onclick="msStep(-1)">◀</button>
+        <button class="btn btn-success btn-sm" onclick="msPlay()">▶ Play</button>
+        <button class="btn btn-sm" onclick="msStep(1)" style="background:rgba(0,212,255,0.15);border-color:var(--accent-cyan);color:var(--accent-cyan);">▶| Step</button>
+        <button class="btn btn-warn btn-sm" onclick="msPause()">⏸</button>
+        <button class="btn btn-danger btn-sm" onclick="msReset()">↺</button>
+      </div>
+      <div class="status-bar">
+        <div class="status-dot idle" id="ms-status-dot"></div>
+        <span class="status-label" id="ms-status-label">Idle</span>
+        <span class="step-counter" id="ms-step-counter">Step 0 / 0</span>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Live Statistics</div>
+      <div class="counters-grid">
+        <div class="counter-card">
+          <div class="counter-label">Depth</div>
+          <div class="counter-value" id="ms-cnt-depth">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Comparisons</div>
+          <div class="counter-value" id="ms-cnt-comp">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Bin Searches</div>
+          <div class="counter-value" id="ms-cnt-bs">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Placements</div>
+          <div class="counter-value" id="ms-cnt-place">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Work W</div>
+          <div class="counter-value" id="ms-cnt-w" style="font-size:14px">—</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Span D</div>
+          <div class="counter-value" id="ms-cnt-d" style="font-size:14px">—</div>
+        </div>
+        <div class="counter-card" style="grid-column:span 2">
+          <div class="counter-label">T_p ≤ W/p + D</div>
+          <div class="counter-value" id="ms-cnt-tp" style="font-size:14px">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Pseudocode</div>
+      <div class="pseudocode" id="ms-pseudocode"></div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Step Explanation</div>
+      <div class="step-explanation" id="ms-explanation">Click <strong>Build</strong> then <strong>Play</strong> to start.</div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Step History</div>
+      <div class="history-scroll">
+        <table class="history-table">
+          <thead><tr><th>#</th><th>Phase</th><th>Range</th><th>Action</th></tr></thead>
+          <tbody id="ms-history"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <!-- Overview -->
+    <div class="card">
+      <div class="collapsible-header" onclick="toggleCollapsible(this)">
+        <span>📚 Parallel Merge Sort: Algorithm Overview</span>
+        <span class="collapsible-arrow">▼</span>
+      </div>
+      <div class="collapsible-body">
+        <p><strong>Parallel Merge Sort</strong> extends the classic merge sort by exploiting parallelism under the PRAM (Parallel Random Access Machine) model. Two halves are sorted simultaneously on different processors.</p>
+        <br>
+        <p><strong>The key insight</strong> is in the merge step: rather than merging sequentially in O(n), each element uses <em>binary search</em> in the opposite half to find its rank. With n processors, all rankings happen simultaneously.</p>
+        <br>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="info-pill">⏱ Parallel Time: O(log²n)</span>
+          <span class="info-pill">⚙ Processors: O(n)</span>
+          <span class="info-pill">🔢 Total Work: O(n log²n)</span>
+        </div>
+        <p><strong>Brent's Theorem:</strong> <code>T_p ≤ W/p + D</code> where W=work, D=depth/span, p=processors. This shows the tradeoff: more processors reduce W/p but D is a lower bound.</p>
+      </div>
+    </div>
+
+    <!-- Array Visualization -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔢 Array State</span>
+        <span id="ms-phase-label" style="font-size:11px;color:var(--text-secondary)"></span>
+      </div>
+      <div class="card-body no-pad">
+        <svg class="viz-svg" id="ms-array-svg" viewBox="0 0 700 200" style="min-height:180px;"></svg>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-split)"></div>Splitting</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-merge)"></div>Merging</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-comp)"></div>Comparing</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-done)"></div>Sorted</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ms-proc)"></div>Active Proc</div>
+      </div>
+    </div>
+
+    <!-- Recursion Tree -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🌲 Recursion Tree (Parallel Branches)</span></div>
+      <div class="card-body no-pad viz-container">
+        <svg class="viz-svg" id="ms-tree-svg" viewBox="0 0 700 220" style="min-height:200px;"></svg>
+      </div>
+    </div>
+
+    <!-- Gantt Chart -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📊 Processor Gantt Chart</span>
+        <span style="font-size:11px;color:var(--text-secondary)">Time steps →</span>
+      </div>
+      <div class="card-body" id="ms-gantt"></div>
+    </div>
+
+    <!-- Brent's Theorem -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">⚡ Brent's Theorem: Work-Depth Tradeoff</span></div>
+      <div class="card-body">
+        <div id="ms-brent"></div>
+      </div>
+    </div>
+
+    <!-- Key Concepts -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">💡 Key Concepts</span></div>
+      <div class="card-body">
+        <div class="concepts-grid">
+          <div class="concept-card">
+            <div class="concept-title">PRAM Model</div>
+            <div class="concept-body">Parallel RAM: unlimited processors sharing one memory. Idealizes parallelism to analyze algorithmic depth.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Work vs Depth</div>
+            <div class="concept-body">Work W = total operations. Depth D = critical path length (sequential bottleneck).</div>
+            <span class="concept-formula">W(n) = O(n log²n), D(n) = O(log²n)</span>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Parallel Merge</div>
+            <div class="concept-body">Each element binary-searches opposite half to find rank. All elements processed in parallel.</div>
+            <span class="concept-formula">O(log n) per element = O(log n) parallel</span>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Brent's Theorem</div>
+            <div class="concept-body">With p processors: T_p ≤ W/p + D. Diminishing returns beyond W/D processors.</div>
+            <span class="concept-formula">T_p ≤ W/p + D</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Worked Example -->
+    <div class="card">
+      <div class="collapsible-header" onclick="toggleCollapsible(this)">
+        <span>📝 Worked Example: [3, 1, 4, 2]</span>
+        <span class="collapsible-arrow">▼</span>
+      </div>
+      <div class="collapsible-body">
+        <div class="worked-example">
+          <div class="we-step"><div class="we-label">Split</div><div class="we-content">[3,1,4,2] → [3,1] | [4,2]  (parallel)</div></div>
+          <div class="we-step"><div class="we-label">Sort halves (parallel)</div><div class="we-content">P0,P1 sort [3,1]→[1,3]  simultaneously  P2,P3 sort [4,2]→[2,4]</div></div>
+          <div class="we-step"><div class="we-label">Parallel Merge Ranking</div><div class="we-content">For 1 in [1,3]: binary search [2,4] → rank 0. Position = 0+0=0<br>For 3 in [1,3]: binary search [2,4] → rank 1. Position = 1+1=2<br>For 2 in [2,4]: binary search [1,3] → rank 1. Position = 1+0=1<br>For 4 in [2,4]: binary search [1,3] → rank 2. Position = 2+1=3</div></div>
+          <div class="we-step"><div class="we-label">Result</div><div class="we-content">Positions: 1→0, 2→1, 3→2, 4→3 ⟹ [1,2,3,4] ✓</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PART 3: DIFFIE-HELLMAN
+     ============================================================ -->
+<div class="part-container" id="part-dh">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="lp-section">
+      <div class="lp-label">Protocol Parameters</div>
+      <div class="input-row"><label>Prime p:</label><input type="number" id="dh-p" value="23" min="2"></div>
+      <div class="input-row"><label>Generator g:</label><input type="number" id="dh-g" value="5" min="2"></div>
+      <div class="input-row"><label>Alice's a:</label><input type="number" id="dh-a" value="6" min="1"></div>
+      <div class="input-row"><label>Bob's b:</label><input type="number" id="dh-b" value="15" min="1"></div>
+      <div id="dh-input-error" class="error-msg"></div>
+      <div id="dh-input-ok" class="success-msg" style="display:none">✓ Valid parameters</div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Presets</div>
+      <div class="preset-grid">
+        <button class="btn btn-sm" onclick="dhPreset(0)">📖 Classic p=23</button>
+        <button class="btn btn-sm" onclick="dhPreset(1)">🔢 p=17</button>
+        <button class="btn btn-sm" onclick="dhPreset(2)">⚡ p=31</button>
+        <button class="btn btn-sm" onclick="dhPreset(3)">★ p=47</button>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Speed</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="range" id="dh-speed" min="1" max="8" value="3" oninput="updateSpeedLabel('dh')">
+        <span class="speed-display" id="dh-speed-label">0.75x</span>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Playback</div>
+      <div class="playback-grid">
+        <button class="btn btn-primary btn-sm" onclick="dhBuild()">Build</button>
+        <button class="btn btn-sm" onclick="dhStep(-1)">◀</button>
+        <button class="btn btn-success btn-sm" onclick="dhPlay()">▶ Play</button>
+        <button class="btn btn-sm" onclick="dhStep(1)" style="background:rgba(0,212,255,0.15);border-color:var(--accent-cyan);color:var(--accent-cyan);">▶| Step</button>
+        <button class="btn btn-warn btn-sm" onclick="dhPause()">⏸</button>
+        <button class="btn btn-danger btn-sm" onclick="dhReset()">↺</button>
+      </div>
+      <div class="status-bar">
+        <div class="status-dot idle" id="dh-status-dot"></div>
+        <span class="status-label" id="dh-status-label">Idle</span>
+        <span class="step-counter" id="dh-step-counter">Step 0 / 0</span>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Live Statistics</div>
+      <div class="counters-grid">
+        <div class="counter-card">
+          <div class="counter-label">Squarings</div>
+          <div class="counter-value" id="dh-cnt-sq">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Multiplications</div>
+          <div class="counter-value" id="dh-cnt-mul">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Messages Sent</div>
+          <div class="counter-value" id="dh-cnt-msg">0</div>
+        </div>
+        <div class="counter-card">
+          <div class="counter-label">Secret Match</div>
+          <div class="counter-value" id="dh-cnt-match" style="color:var(--accent-green)">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Pseudocode</div>
+      <div class="pseudocode" id="dh-pseudocode"></div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Step Explanation</div>
+      <div class="step-explanation" id="dh-explanation">Click <strong>Build</strong> then <strong>Play</strong> to start.</div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-label">Step History</div>
+      <div class="history-scroll">
+        <table class="history-table">
+          <thead><tr><th>#</th><th>Actor</th><th>Action</th><th>Value</th></tr></thead>
+          <tbody id="dh-history"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <!-- Overview -->
+    <div class="card">
+      <div class="collapsible-header" onclick="toggleCollapsible(this)">
+        <span>📚 Diffie-Hellman Key Exchange: Overview</span>
+        <span class="collapsible-arrow">▼</span>
+      </div>
+      <div class="collapsible-body">
+        <p><strong>Diffie-Hellman (1976)</strong> was revolutionary: it allows two parties to establish a <em>shared secret</em> over a public channel without ever transmitting the secret itself.</p>
+        <br>
+        <p>Security rests on the <strong>Discrete Logarithm Problem (DLP)</strong>: given g, p, and g^a mod p, finding a is computationally infeasible for large primes.</p>
+        <br>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="info-pill">🔒 Public: p, g, g^a, g^b</span>
+          <span class="info-pill">🔑 Private: a, b, g^(ab)</span>
+          <span class="info-pill">⚡ Square-and-Multiply</span>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted)">⚠ Note: The toy values used here (small primes) are for teaching only. Real DH uses 2048+ bit primes.</p>
+      </div>
+    </div>
+
+    <!-- Protocol Visualization -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔐 Protocol Visualization</span>
+        <span class="tag tag-clo">CLO-3</span>
+      </div>
+      <div class="card-body">
+        <div class="dh-layout">
+          <div class="dh-panel alice" id="dh-alice-panel">
+            <div class="dh-panel-title">👩 Alice</div>
+            <div class="dh-value-row"><span class="dh-value-label">Secret a:</span><span class="dh-value-val priv" id="dh-v-a">—</span></div>
+            <div class="dh-value-row"><span class="dh-value-label">A = g^a mod p:</span><span class="dh-value-val alice" id="dh-v-A">—</span></div>
+            <div class="dh-value-row"><span class="dh-value-label">Receives B:</span><span class="dh-value-val bob" id="dh-v-Balice">—</span></div>
+            <div class="dh-value-row"><span class="dh-value-label">Key = B^a mod p:</span><span class="dh-value-val shared" id="dh-v-Ka">—</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:30px;">
+            <div style="font-size:10px;color:var(--text-muted);text-align:center;">PUBLIC CHANNEL</div>
+            <div id="dh-arrow-ag" style="opacity:0.2;transition:opacity 0.4s;text-align:center;color:var(--dh-pub);">→ A →</div>
+            <div id="dh-arrow-bg" style="opacity:0.2;transition:opacity 0.4s;text-align:center;color:var(--dh-pub);">← B ←</div>
+          </div>
+          <div class="dh-panel bob" id="dh-bob-panel">
+            <div class="dh-panel-title">👨 Bob</div>
+            <div class="dh-value-row"><span class="dh-value-label">Secret b:</span><span class="dh-value-val priv" id="dh-v-b">—</span></div>
+            <div class="dh-value-row"><span class="dh-value-label">B = g^b mod p:</span><span class="dh-value-val bob" id="dh-v-B">—</span></div>
+            <div class="dh-value-row"><span class="dh-value-label">Receives A:</span><span class="dh-value-val alice" id="dh-v-Abob">—</span></div>
+            <div class="dh-value-row"><span class="dh-value-label">Key = A^b mod p:</span><span class="dh-value-val shared" id="dh-v-Kb">—</span></div>
+          </div>
+        </div>
+
+        <!-- Eve panel -->
+        <div style="margin-top:12px;padding:10px;background:rgba(255,85,119,0.06);border:1px solid rgba(255,85,119,0.2);border-radius:var(--radius-sm);">
+          <div style="color:var(--dh-eve);font-weight:700;font-size:12px;margin-bottom:8px;">👁 Eve (Eavesdropper) can see:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;" id="dh-eve-panel">
+            <span class="dh-channel-msg" id="dh-eve-p" style="opacity:0.3;">p = ?</span>
+            <span class="dh-channel-msg" id="dh-eve-g" style="opacity:0.3;">g = ?</span>
+            <span class="dh-channel-msg" id="dh-eve-A" style="opacity:0.3;">A = g^a mod p = ?</span>
+            <span class="dh-channel-msg" id="dh-eve-B" style="opacity:0.3;">B = g^b mod p = ?</span>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--text-muted);">Eve cannot compute g^(ab) mod p — this is the <strong style="color:var(--dh-eve)">Discrete Logarithm Problem</strong>.</div>
+        </div>
+
+        <!-- Shared secret result -->
+        <div id="dh-shared-result" style="margin-top:12px;display:none;padding:12px;background:rgba(184,127,255,0.1);border:1px solid rgba(184,127,255,0.3);border-radius:var(--radius-sm);text-align:center;">
+          <div style="font-size:12px;color:var(--text-secondary);">Shared Secret Established!</div>
+          <div style="font-size:28px;font-weight:900;color:var(--dh-shared);font-family:var(--mono);" id="dh-shared-val">—</div>
+          <div style="font-size:11px;color:var(--text-muted);">Alice computed B^a mod p = Bob computed A^b mod p = g^(ab) mod p</div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--dh-alice)"></div>Alice's values</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--dh-bob)"></div>Bob's values</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--dh-pub)"></div>Public</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--dh-priv)"></div>Private</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--dh-eve)"></div>Eve sees</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--dh-shared)"></div>Shared secret</div>
+      </div>
+    </div>
+
+    <!-- Square-and-Multiply -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚡ Square-and-Multiply Modular Exponentiation</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--dh-alice);margin-bottom:6px;">Alice: g^a mod p</div>
+            <div id="dh-sqm-alice"></div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--dh-bob);margin-bottom:6px;">Bob: g^b mod p</div>
+            <div id="dh-sqm-bob"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Color Mixing Analogy -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🎨 Color Mixing Analogy (Intuition)</span></div>
+      <div class="card-body">
+        <svg class="color-mix-svg" viewBox="0 0 500 150" id="dh-color-svg">
+          <defs>
+            <linearGradient id="pubColor" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#c8a020"/>
+              <stop offset="100%" style="stop-color:#d4b030"/>
+            </linearGradient>
+          </defs>
+          <!-- Public color -->
+          <rect x="200" y="10" width="100" height="30" rx="6" fill="url(#pubColor)"/>
+          <text x="250" y="30" text-anchor="middle" fill="#000" font-size="11" font-weight="bold">Public color</text>
+          <!-- Alice -->
+          <rect x="30" y="60" width="90" height="30" rx="6" fill="#1a3a8a"/>
+          <text x="75" y="80" text-anchor="middle" fill="#fff" font-size="10">Alice's secret</text>
+          <rect x="30" y="110" width="90" height="30" rx="6" fill="#2a5ab0"/>
+          <text x="75" y="130" text-anchor="middle" fill="#fff" font-size="10">Alice sends →</text>
+          <!-- Bob -->
+          <rect x="380" y="60" width="90" height="30" rx="6" fill="#1a7a2a"/>
+          <text x="425" y="80" text-anchor="middle" fill="#fff" font-size="10">Bob's secret</text>
+          <rect x="380" y="110" width="90" height="30" rx="6" fill="#2a9a3a"/>
+          <text x="425" y="130" text-anchor="middle" fill="#fff" font-size="10">← Bob sends</text>
+          <!-- Mix result -->
+          <rect x="200" y="90" width="100" height="40" rx="6" fill="#7a50b0"/>
+          <text x="250" y="115" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Shared Secret</text>
+          <!-- Arrows -->
+          <line x1="250" y1="40" x2="250" y2="88" stroke="#555" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="120" y1="125" x2="198" y2="105" stroke="#4a9eff" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="380" y1="125" x2="302" y2="105" stroke="#3dffa0" stroke-width="1.5" marker-end="url(#arr)"/>
+          <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#888"/></marker></defs>
+        </svg>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">⚠ This analogy shows the <em>intuition</em> (easy to mix, hard to un-mix). In reality, DH uses modular arithmetic, not color mixing. The actual security comes from the Discrete Logarithm Problem.</p>
+      </div>
+    </div>
+
+    <!-- DLP Explanation -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔒 Why Is DLP Hard?</span></div>
+      <div class="card-body">
+        <div class="highlight-box" style="margin-bottom:10px;">
+          <strong>The Discrete Logarithm Problem:</strong> Given g, p, and y = g^x mod p, find x.
+          <span class="concept-formula">y = g^x mod p  →  x = log_g(y) mod p  [HARD]</span>
+        </div>
+        <div class="concepts-grid" style="margin-top:10px;">
+          <div class="concept-card">
+            <div class="concept-title">Forward: Easy</div>
+            <div class="concept-body">Computing g^x mod p using square-and-multiply: O(log x) multiplications.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Reverse: Hard</div>
+            <div class="concept-body">Best known algorithms (GNFS) are sub-exponential but still infeasible for 2048-bit primes.</div>
+          </div>
+        </div>
+        <div id="dh-dlp-viz" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- Key Concepts -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">💡 Key Concepts</span></div>
+      <div class="card-body">
+        <div class="concepts-grid">
+          <div class="concept-card">
+            <div class="concept-title">Why Revolutionary?</div>
+            <div class="concept-body">Before DH (1976), all encryption required a pre-shared secret key — impossible to transmit securely without a secure channel.</div>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Generator g</div>
+            <div class="concept-body">g is a primitive root mod p: {g^1, g^2, ..., g^(p-1)} generates all nonzero residues mod p.</div>
+            <span class="concept-formula">|⟨g⟩| = p-1</span>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Shared Secret</div>
+            <div class="concept-body">Both compute g^(ab) mod p by different paths, arriving at the same value without transmitting a or b.</div>
+            <span class="concept-formula">B^a ≡ A^b ≡ g^(ab) (mod p)</span>
+          </div>
+          <div class="concept-card">
+            <div class="concept-title">Real vs. Toy</div>
+            <div class="concept-body">Educational: small primes (23, 31...). Real DH: 2048-4096 bit primes, ensuring 112-128 bits of security.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Worked Example -->
+    <div class="card">
+      <div class="collapsible-header" onclick="toggleCollapsible(this)">
+        <span>📝 Worked Example: p=23, g=5, a=6, b=15</span>
+        <span class="collapsible-arrow">▼</span>
+      </div>
+      <div class="collapsible-body">
+        <div class="worked-example">
+          <div class="we-step"><div class="we-label">Public Parameters</div><div class="we-content">p = 23 (prime), g = 5 (generator)</div></div>
+          <div class="we-step"><div class="we-label">Alice's Computation</div><div class="we-content">Secret a = 6<br>A = 5^6 mod 23 = 15625 mod 23 = 8<br>Alice sends A = 8 publicly</div></div>
+          <div class="we-step"><div class="we-label">Bob's Computation</div><div class="we-content">Secret b = 15<br>B = 5^15 mod 23 = ... = 19<br>Bob sends B = 19 publicly</div></div>
+          <div class="we-step"><div class="we-label">Shared Secret — Alice</div><div class="we-content">s = B^a mod p = 19^6 mod 23 = 2</div></div>
+          <div class="we-step"><div class="we-label">Shared Secret — Bob</div><div class="we-content">s = A^b mod p = 8^15 mod 23 = 2 ✓<br>Both get secret = 2 = 5^(6×15) mod 23</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div class="pc-tooltip" id="pc-tooltip"></div>
+
+<script>
+// ============================================================
+// GLOBAL UTILITIES
+// ============================================================
+const $ = id => document.getElementById(id);
+
+function switchTab(idx) {
+  document.querySelectorAll('.part-container').forEach((p,i)=>{
+    p.classList.toggle('active', i===idx);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active', i===idx);
+  });
+}
+
+function toggleCollapsible(header) {
+  header.classList.toggle('open');
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function updateSpeedLabel(prefix) {
+  const val = parseInt($(`${prefix}-speed`).value);
+  const speeds = [0.25,0.5,0.75,1,1.5,2,3,4];
+  $(`${prefix}-speed-label`).textContent = speeds[val-1]+'x';
+}
+// init speed labels
+['fw','ms','dh'].forEach(p => updateSpeedLabel(p));
+
+function getSpeed(prefix) {
+  const val = parseInt($(`${prefix}-speed`).value);
+  const speeds = [4000,2000,1333,1000,667,500,333,250];
+  return speeds[val-1];
+}
+
+function setStatus(prefix, state) {
+  const dot = $(`${prefix}-status-dot`);
+  const label = $(`${prefix}-status-label`);
+  dot.className = `status-dot ${state}`;
+  label.textContent = state.charAt(0).toUpperCase()+state.slice(1);
+}
+
+function setStepCounter(prefix, cur, total) {
+  $(`${prefix}-step-counter`).textContent = `Step ${cur} / ${total}`;
+}
+
+// Pseudocode tooltip
+const tooltip = $('pc-tooltip');
+document.addEventListener('mousemove', e => {
+  tooltip.style.left = (e.clientX+12)+'px';
+  tooltip.style.top  = (e.clientY+12)+'px';
+});
+
+function buildPseudocode(containerId, lines, tooltips) {
+  const el = $(containerId);
+  el.innerHTML = '';
+  lines.forEach((line, i) => {
+    const div = document.createElement('div');
+    div.className = 'pc-line';
+    div.dataset.line = i;
+    div.innerHTML = `<span class="lnum">${i+1}</span><span class="lcode">${escHtml(line)}</span>`;
+    if (tooltips[i]) {
+      div.addEventListener('mouseenter', () => {
+        tooltip.textContent = tooltips[i];
+        tooltip.classList.add('visible');
+      });
+      div.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+    }
+    el.appendChild(div);
+  });
+}
+
+function highlightPC(containerId, lineIdx) {
+  const el = $(containerId);
+  el.querySelectorAll('.pc-line').forEach((l,i)=>{
+    l.classList.toggle('active', i===lineIdx);
+  });
+  if (lineIdx >= 0) {
+    const active = el.querySelector('.pc-line.active');
+    if (active) {
+      // Scroll only within the pseudocode container, never the page
+      const containerTop = el.scrollTop;
+      const containerBottom = containerTop + el.clientHeight;
+      const lineTop = active.offsetTop;
+      const lineBottom = lineTop + active.offsetHeight;
+      if (lineTop < containerTop) {
+        el.scrollTop = lineTop;
+      } else if (lineBottom > containerBottom) {
+        el.scrollTop = lineBottom - el.clientHeight;
+      }
+    }
+  }
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function addHistoryRow(tbodyId, cells, stepIdx, onJump) {
+  const tbody = $(tbodyId);
+  const tr = document.createElement('tr');
+  tr.innerHTML = cells.map(c=>`<td>${c}</td>`).join('');
+  tr.dataset.step = stepIdx;
+  tr.addEventListener('click', () => onJump(stepIdx));
+  tbody.appendChild(tr);
+  // keep last 30
+  while (tbody.children.length > 30) tbody.removeChild(tbody.firstChild);
+  // Scroll only within the history scroll container, never the page
+  const scrollWrap = tbody.closest('.history-scroll');
+  if (scrollWrap) {
+    const wrapTop = scrollWrap.scrollTop;
+    const wrapBottom = wrapTop + scrollWrap.clientHeight;
+    const trTop = tr.offsetTop - scrollWrap.offsetTop;
+    const trBottom = trTop + tr.offsetHeight;
+    if (trTop < wrapTop) {
+      scrollWrap.scrollTop = trTop;
+    } else if (trBottom > wrapBottom) {
+      scrollWrap.scrollTop = trBottom - scrollWrap.clientHeight;
+    }
+  }
+}
+
+function markHistoryCurrent(tbodyId, stepIdx) {
+  $(tbodyId).querySelectorAll('tr').forEach(tr => {
+    tr.classList.toggle('current', parseInt(tr.dataset.step)===stepIdx);
+  });
+}
+
+// ============================================================
+// PLAYBACK ENGINE (shared)
+// ============================================================
+class PlaybackEngine {
+  constructor(prefix) {
+    this.prefix = prefix;
+    this.steps = [];
+    this.current = -1;
+    this.playing = false;
+    this.timer = null;
+  }
+  setSteps(steps) {
+    this.steps = steps;
+    this.current = -1;
+    this.playing = false;
+    clearInterval(this.timer);
+    setStatus(this.prefix, 'ready');
+    setStepCounter(this.prefix, 0, steps.length);
+  }
+  play() {
+    if (!this.steps.length) return;
+    if (this.current >= this.steps.length-1) this.current = -1;
+    this.playing = true;
+    setStatus(this.prefix, 'playing');
+    this._tick();
+  }
+  _tick() {
+    if (!this.playing) return;
+    if (this.current >= this.steps.length-1) {
+      this.playing = false;
+      setStatus(this.prefix, 'done');
+      return;
+    }
+    this.stepForward();
+    const delay = getSpeed(this.prefix);
+    this.timer = setTimeout(() => this._tick(), delay);
+  }
+  pause() {
+    this.playing = false;
+    clearTimeout(this.timer);
+    if (this.current >= 0) setStatus(this.prefix, 'paused');
+  }
+  stepForward() {
+    if (this.current >= this.steps.length-1) return;
+    this.current++;
+    this._apply(this.current);
+  }
+  stepBack() {
+    if (this.current <= 0) return;
+    this.current--;
+    this._apply(this.current);
+  }
+  jumpTo(idx) {
+    if (idx < 0 || idx >= this.steps.length) return;
+    this.pause();
+    this.current = idx;
+    this._apply(idx);
+    setStatus(this.prefix, 'paused');
+  }
+  reset() {
+    this.pause();
+    this.steps = [];
+    this.current = -1;
+    setStatus(this.prefix, 'idle');
+    setStepCounter(this.prefix, 0, 0);
+  }
+  _apply(idx) {
+    setStepCounter(this.prefix, idx+1, this.steps.length);
+    if (this.steps[idx]) this.steps[idx].apply();
+  }
+}
+
+// ============================================================
+// PART 1: FLOYD-WARSHALL
+// ============================================================
+const fwEngine = new PlaybackEngine('fw');
+let fwStepsData = [];
+let fwV = 4, fwDist = [], fwPred = [];
+
+const fwPseudoLines = [
+  'function FloydWarshall(W, V):',
+  '  // Initialize distance matrix',
+  '  for i = 0 to V-1:',
+  '    for j = 0 to V-1:',
+  '      d[i][j] = W[i][j]      // copy weights',
+  '      pred[i][j] = (i≠j and W[i][j]<∞) ? i : -1',
+  '  // Main DP: try each intermediate vertex k',
+  '  for k = 0 to V-1:',
+  '    for i = 0 to V-1:',
+  '      for j = 0 to V-1:',
+  '        if d[i][k] + d[k][j] < d[i][j]:',
+  '          d[i][j] = d[i][k] + d[k][j]',
+  '          pred[i][j] = pred[k][j]',
+  '  // Negative cycle detection',
+  '  for v = 0 to V-1:',
+  '    if d[v][v] < 0: report negative cycle',
+  '  return d, pred'
+];
+const fwPseudoTips = [
+  'Entry point of the algorithm',
+  'Set up the initial distance and predecessor matrices',
+  'Outer loop: for each source vertex i',
+  'Inner loop: for each destination vertex j',
+  'Initialize d[i][j] with the direct edge weight (∞ if no edge)',
+  'Set predecessor to i if there is a direct edge, else -1',
+  'Main DP phase: systematically try vertex k as intermediate',
+  'k loop: k=0..V-1, each iteration "allows" vertex k as intermediate',
+  'i loop: try all source vertices',
+  'j loop: try all destination vertices',
+  'Key comparison: is path i→k→j shorter than current d[i][j]?',
+  'Update the shortest distance using vertex k as intermediate',
+  'Update predecessor: the last hop on the k→j sub-path',
+  'After all k, check the diagonal for negative cycles',
+  'Loop over all vertices to check d[v][v]',
+  'If d[v][v] < 0, there is a negative cycle reachable through v',
+  'Return the complete distance and predecessor matrices'
+];
+
+buildPseudocode('fw-pseudocode', fwPseudoLines, fwPseudoTips);
+
+const FW_PRESETS = [
+  { v:4, edges:'0 1 3\n0 2 8\n1 2 2\n2 3 1\n1 3 6' },
+  { v:4, edges:'0 1 3\n0 2 8\n1 2 -4\n2 3 1\n1 3 6\n3 0 2' },
+  { v:3, edges:'0 1 2\n1 2 3\n2 0 -7' },
+  { v:5, edges:'0 1 2\n0 4 9\n1 2 3\n1 3 7\n2 4 1\n3 2 -2\n4 3 4\n3 0 5' }
+];
+
+function fwPreset(idx) {
+  const p = FW_PRESETS[idx];
+  $('fw-vertices').value = p.v;
+  $('fw-input').value = p.edges;
+  fwReset();
+}
+
+function fwParseInput() {
+  const V = parseInt($('fw-vertices').value);
+  if (isNaN(V)||V<2||V>7) { $('fw-input-error').textContent='Vertices must be 2-7'; return null; }
+  const INF = Infinity;
+  const dist = Array.from({length:V}, ()=>Array(V).fill(INF));
+  const pred = Array.from({length:V}, ()=>Array(V).fill(-1));
+  for (let i=0;i<V;i++) { dist[i][i]=0; }
+  const lines = $('fw-input').value.trim().split('\n');
+  for (const line of lines) {
+    const parts = line.trim().split(/\s+/);
+    if (parts.length<3) continue;
+    const i=parseInt(parts[0]), j=parseInt(parts[1]), w=parseFloat(parts[2]);
+    if (isNaN(i)||isNaN(j)||isNaN(w)||i<0||i>=V||j<0||j>=V) { $('fw-input-error').textContent=`Invalid edge: ${line}`; return null; }
+    dist[i][j]=w;
+    pred[i][j]=i;
+  }
+  $('fw-input-error').textContent='';
+  return {V, dist, pred};
+}
+
+function fwBuild() {
+  const inp = fwParseInput();
+  if (!inp) return;
+  const {V} = inp;
+  fwV = V;
+  fwStepsData = [];
+  $('fw-history').innerHTML='';
+
+  // Deep copy
+  const d = inp.dist.map(r=>[...r]);
+  const pr = inp.pred.map(r=>[...r]);
+  const original = inp.dist.map(r=>[...r]);
+
+  let cntK=0, cntCells=0, cntUpdates=0, negCycle=false;
+
+  // Helper to create step
+  function pushStep(state) {
+    fwStepsData.push({...state, distSnap: d.map(r=>[...r]), predSnap: pr.map(r=>[...r])});
+  }
+
+  // Init step
+  pushStep({type:'init', pcLine:4, k:-1, i:-1, j:-1, msg:`
+    <strong>🚀 Initialization</strong><br>
+    We copy all edge weights from the input graph into the distance matrix <code>d[i][j]</code>.
+    If there's a direct edge from vertex <em>i</em> to <em>j</em>, we set <code>d[i][j]</code> to that weight.
+    If no direct edge exists, we set it to <strong>∞</strong> (infinity — meaning "unreachable for now").
+    Every vertex's distance to itself is <strong>0</strong>.<br>
+    <span style="color:var(--text-muted);font-size:11px;">We'll now try to improve these distances by routing through intermediate vertices one by one.</span>
+  `, cntK, cntCells, cntUpdates, negCycle});
+
+  // Main triple loop
+  for (let k=0;k<V;k++) {
+    cntK++;
+    pushStep({type:'k-start', pcLine:7, k, i:-1, j:-1, msg:`
+      <strong>📍 Phase k = ${k} — Trying vertex ${k} as a "stepping stone"</strong><br>
+      We now ask: <em>"For every pair of vertices (i, j), is the path <strong>i → ${k} → j</strong> shorter than what we already know?"</em><br>
+      We'll check all V² pairs. If going through vertex ${k} gives a shorter route, we update the matrix.
+      <br><span style="color:var(--text-muted);font-size:11px;">Key insight: after this phase, <code>d[i][j]</code> holds the shortest path using only vertices 0 through ${k} as intermediates.</span>
+    `, cntK, cntCells, cntUpdates, negCycle});
+
+    for (let i=0;i<V;i++) {
+      for (let j=0;j<V;j++) {
+        cntCells++;
+        const dij = d[i][j], dik = d[i][k], dkj = d[k][j];
+        const cand = dik + dkj;
+        const improved = (dik !== Infinity && dkj !== Infinity && cand < dij);
+
+        let recStr, msg;
+        if (dik === Infinity || dkj === Infinity) {
+          recStr = `d[${i}][${j}]=${fmt(dij)}, d[${i}][${k}]=${fmt(dik)}, d[${k}][${j}]=${fmt(dkj)} → via k is ∞, no update`;
+          msg = `
+            <strong>🔍 Checking pair (i=${i}, j=${j}) via k=${k}</strong><br>
+            Can we reach vertex <strong>${j}</strong> from vertex <strong>${i}</strong> by going through <strong>${k}</strong>?<br>
+            The path <strong>${i} → ${k}</strong> costs <code>${fmt(dik)}</code> and the path <strong>${k} → ${j}</strong> costs <code>${fmt(dkj)}</code>.<br>
+            Since at least one of these legs is <strong>∞ (unreachable)</strong>, the detour via ${k} is impossible — <strong>no update</strong>.<br>
+            <span style="color:var(--text-muted);font-size:11px;">We skip this pair and move on.</span>
+          `;
+        } else if (improved) {
+          d[i][j] = cand;
+          pr[i][j] = pr[k][j];
+          cntUpdates++;
+          recStr = `d[${i}][${j}]: ${fmt(dij)} → min(${fmt(dij)}, ${fmt(dik)}+${fmt(dkj)}) = ${fmt(cand)} ✓ UPDATED`;
+          msg = `
+            <strong style="color:var(--accent-green)">✅ Update found! (i=${i}, j=${j}) via k=${k}</strong><br>
+            Old shortest path from <strong>${i}</strong> to <strong>${j}</strong>: <code>${fmt(dij === cand ? '(was '+fmt(dij)+')' : dij+' → '+cand)}</code><br>
+            New route: <strong>${i} → ${k} → ${j}</strong> = <code>${fmt(dik)} + ${fmt(dkj)} = ${fmt(cand)}</code> — this is <strong>shorter!</strong><br>
+            We update <code>d[${i}][${j}]</code> to <code>${fmt(cand)}</code> and record that the best path from ${i} to ${j} now goes through vertex <strong>${k}</strong>.<br>
+            <span style="color:var(--text-muted);font-size:11px;">The predecessor matrix is also updated so we can reconstruct this path later.</span>
+          `;
+        } else {
+          recStr = `d[${i}][${j}]=${fmt(dij)}, via k: ${fmt(dik)}+${fmt(dkj)}=${fmt(cand)} ≥ ${fmt(dij)}, no update`;
+          msg = `
+            <strong>🔍 Checking pair (i=${i}, j=${j}) via k=${k}</strong><br>
+            Can we do better than the current distance <code>d[${i}][${j}] = ${fmt(dij)}</code>?<br>
+            Detour through <strong>${k}</strong>: <code>${fmt(dik)} + ${fmt(dkj)} = ${fmt(cand)}</code> — <strong>not shorter</strong> (${fmt(cand)} ≥ ${fmt(dij)}).<br>
+            <span style="color:var(--text-muted);font-size:11px;">Current best path stays as-is. No update needed.</span>
+          `;
+        }
+
+        pushStep({type: improved?'update':'check', pcLine: improved?10:9, k, i, j, improved, dij:d[i][j], dik, dkj, cand, recStr, msg, cntK, cntCells, cntUpdates, negCycle, distSnap: d.map(r=>[...r]), predSnap: pr.map(r=>[...r])});
+      }
+    }
+  }
+
+  // Negative cycle detection
+  for (let v=0;v<V;v++) {
+    if (d[v][v]<0) negCycle=true;
+  }
+  pushStep({type:'done', pcLine:14, k:-1, i:-1, j:-1, msg: negCycle
+    ? `<strong style="color:var(--accent-red)">⚠️ Negative Cycle Detected!</strong><br>
+       After completing all k phases, we check the diagonal: if <code>d[v][v] &lt; 0</code> for any vertex v, it means there is a cycle in the graph with a <strong>negative total weight</strong>.<br>
+       This makes shortest paths undefined (you could keep looping around the cycle to get an arbitrarily low cost).<br>
+       <span style="color:var(--text-muted);font-size:11px;">Floyd-Warshall detects this but cannot produce valid shortest paths when negative cycles exist.</span>`
+    : `<strong style="color:var(--accent-green)">🎉 Algorithm Complete!</strong><br>
+       All <strong>V phases</strong> (k = 0 to ${V-1}) are done. The distance matrix now contains the <strong>true shortest path between every pair of vertices</strong>.<br>
+       No negative cycles were found — all diagonal entries <code>d[v][v] = 0</code>, which is correct.<br>
+       <span style="color:var(--text-muted);font-size:11px;">Total work: ${cntCells} cell checks, ${cntUpdates} updates made. You can trace any path using the predecessor matrix.</span>`,
+    cntK, cntCells, cntUpdates, negCycle, distSnap:d.map(r=>[...r]), predSnap:pr.map(r=>[...r])});
+
+  // Wire apply functions
+  fwStepsData.forEach((step,idx) => {
+    step.apply = () => {
+      fwApplyStep(step, idx);
+    };
+  });
+
+  fwEngine.setSteps(fwStepsData);
+  fwDrawGraphSVG(inp.V, original);
+  fwRenderMatrix(inp.V, inp.dist.map(r=>[...r]), 'fw-dist-matrix', -1,-1,-1,{});
+  fwRenderMatrix(inp.V, inp.pred.map(r=>[...r]), 'fw-pred-matrix', -1,-1,-1,{},true);
+  $('fw-explanation').innerHTML = 'Ready! Press <strong>▶ Play</strong> to auto-advance or <strong>▶| Step</strong> to go one step at a time.';
+  highlightPC('fw-pseudocode', -1);
+}
+
+function fmt(v) { return v===Infinity?'∞':v; }
+
+function fwApplyStep(step, idx) {
+  highlightPC('fw-pseudocode', step.pcLine);
+  $('fw-explanation').innerHTML = step.msg || '';
+  $('fw-cnt-k').textContent = step.cntK;
+  $('fw-cnt-cells').textContent = step.cntCells;
+  $('fw-cnt-updates').textContent = step.cntUpdates;
+  $('fw-cnt-neg').textContent = step.negCycle ? '⚠ YES':'None';
+  $('fw-cnt-neg').style.color = step.negCycle ? 'var(--accent-red)':'var(--accent-green)';
+  $('fw-k-label').textContent = step.k >= 0 ? `k = ${step.k}` : 'k = —';
+
+  fwRenderMatrix(fwV, step.distSnap, 'fw-dist-matrix', step.k, step.i, step.j, step);
+  fwRenderMatrix(fwV, step.predSnap, 'fw-pred-matrix', step.k, step.i, step.j, step, true);
+  fwUpdateGraphHighlight(step.k, step.i, step.j);
+
+  if (step.recStr) {
+    fwShowRecurrence(step);
+  } else {
+    $('fw-recurrence').innerHTML = `<div style="color:var(--text-muted);font-size:12px;">Awaiting computation...</div>`;
+  }
+
+  // History
+  addHistoryRow('fw-history', [idx+1, step.k>=0?step.k:'—', step.i>=0?step.i:'—', step.j>=0?step.j:'—', step.type], idx, (i)=>fwEngine.jumpTo(i));
+  markHistoryCurrent('fw-history', idx);
+}
+
+function fwShowRecurrence(step) {
+  const {k,i,j,dij,dik,dkj,cand,improved} = step;
+  if (k<0||i<0||j<0) { $('fw-recurrence').innerHTML=''; return; }
+  $('fw-recurrence').innerHTML = `
+    <div class="rec-row"><span class="rec-label">Current d[${i}][${j}]:</span><span class="rec-val rv-ij">${fmt(dij)}</span></div>
+    <div class="rec-row"><span class="rec-label">d[${i}][${k}]:</span><span class="rec-val rv-ik">${fmt(dik)}</span></div>
+    <div class="rec-row"><span class="rec-label">d[${k}][${j}]:</span><span class="rec-val rv-kj">${fmt(dkj)}</span></div>
+    <div class="rec-row"><span class="rec-label">Sum:</span><span class="rec-val rv-sum">${fmt(cand)}</span></div>
+    <div class="rec-row"><span class="rec-label">Decision:</span><span class="rec-val ${improved?'rv-new':'rv-no'}">${improved?'✓ UPDATED to '+fmt(dij):'✗ No change ('+fmt(dij)+')'}</span></div>
+  `;
+}
+
+function fwRenderMatrix(V, mat, containerId, k, selI, selJ, step, isPred=false) {
+  const wrap = $(containerId);
+  const labels = Array.from({length:V}, (_,i)=>i);
+  let html = `<table class="matrix-table"><thead><tr><th></th>`;
+  labels.forEach(j=> html+=`<th>${j}</th>`);
+  html+=`</tr></thead><tbody>`;
+  for (let i=0;i<V;i++) {
+    html+=`<tr><th>${i}</th>`;
+    for (let j=0;j<V;j++) {
+      let cls='';
+      const val = mat[i][j];
+      if (!isPred && val===Infinity) cls='cell-inf';
+      if (step.negCycle && !isPred && i===j && val<0) cls='cell-neg';
+      else if (!isPred && step.type==='done' && k<0 && i!==j) cls='cell-path';
+      else if (i===k || j===k) cls='cell-k';
+      if (i===selI && cls!=='cell-k') cls='cell-i';
+      if (j===selJ && cls!=='cell-k') cls='cell-j';
+      if (i===selI && j===selJ) cls=(step.improved?'cell-updated':'cell-j');
+      if (i===j) cls = cls||'cell-diagonal';
+      const disp = isPred ? (val===-1?'—':val) : fmt(val);
+      html+=`<td class="${cls}">${disp}</td>`;
+    }
+    html+=`</tr>`;
+  }
+  html+=`</tbody></table>`;
+  wrap.innerHTML=html;
+}
+
+// Graph Drawing
+let fwGraphData = null;
+function fwDrawGraphSVG(V, dist) {
+  fwGraphData = {V, dist};
+  const svg = $('fw-graph-svg');
+  const W=300,H=260,cx=150,cy=130,r=90,nr=18;
+  svg.innerHTML='';
+  const pts = Array.from({length:V}, (_,i)=>{
+    const a = (2*Math.PI*i/V) - Math.PI/2;
+    return {x:cx+r*Math.cos(a), y:cy+r*Math.sin(a)};
+  });
+
+  // Arrows defs
+  const defs = createSVGEl('defs');
+  ['edge','highlight','neg'].forEach(id=>{
+    const m=createSVGEl('marker');
+    m.setAttribute('id','arr-'+id);
+    m.setAttribute('markerWidth','8'); m.setAttribute('markerHeight','8');
+    m.setAttribute('refX','7'); m.setAttribute('refY','3');
+    m.setAttribute('orient','auto');
+    const p=createSVGEl('path'); p.setAttribute('d','M0,0 L0,6 L8,3 z');
+    p.setAttribute('fill', id==='highlight'?'#ffd166': id==='neg'?'#ff5577':'#4e5875');
+    m.appendChild(p); defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+
+  // Edges
+  for (let i=0;i<V;i++) {
+    for (let j=0;j<V;j++) {
+      if (i!==j && dist[i][j]!==Infinity) {
+        const {x:x1,y:y1}=pts[i], {x:x2,y:y2}=pts[j];
+        const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+        const ox=dx/len*nr, oy=dy/len*nr;
+        const line=createSVGEl('line');
+        line.setAttribute('x1',x1+ox); line.setAttribute('y1',y1+oy);
+        line.setAttribute('x2',x2-ox); line.setAttribute('y2',y2-oy);
+        line.setAttribute('stroke','#3a4560'); line.setAttribute('stroke-width','1.5');
+        line.setAttribute('marker-end','url(#arr-edge)');
+        line.setAttribute('class',`fw-edge fw-e-${i}-${j}`);
+        svg.appendChild(line);
+        // weight label
+        const mx=(x1+x2)/2+dy/len*12, my=(y1+y2)/2-dx/len*12;
+        const txt=createSVGEl('text');
+        txt.setAttribute('x',mx); txt.setAttribute('y',my);
+        txt.setAttribute('text-anchor','middle'); txt.setAttribute('fill','#8a94b0');
+        txt.setAttribute('font-size','10'); txt.setAttribute('class',`fw-wt fw-w-${i}-${j}`);
+        txt.textContent=dist[i][j];
+        svg.appendChild(txt);
+      }
+    }
+  }
+
+  // Nodes
+  pts.forEach((pt,i)=>{
+    const g=createSVGEl('g'); g.setAttribute('class',`fw-node fw-n-${i}`);
+    const c=createSVGEl('circle');
+    c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y); c.setAttribute('r',nr);
+    c.setAttribute('fill','#161c2a'); c.setAttribute('stroke','#3a4560'); c.setAttribute('stroke-width','2');
+    const t=createSVGEl('text');
+    t.setAttribute('x',pt.x); t.setAttribute('y',pt.y+4);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('fill','#8a94b0');
+    t.setAttribute('font-size','12'); t.setAttribute('font-weight','700');
+    t.textContent=i;
+    g.appendChild(c); g.appendChild(t);
+    svg.appendChild(g);
+  });
+}
+
+function fwUpdateGraphHighlight(k, selI, selJ) {
+  if (!fwGraphData) return;
+  const {V} = fwGraphData;
+  // Reset
+  document.querySelectorAll('.fw-node circle').forEach(c=>{
+    c.setAttribute('stroke','#3a4560'); c.setAttribute('fill','#161c2a');
+  });
+  document.querySelectorAll('.fw-node text').forEach(t=>t.setAttribute('fill','#8a94b0'));
+  document.querySelectorAll('.fw-edge').forEach(e=>{
+    e.setAttribute('stroke','#3a4560'); e.setAttribute('marker-end','url(#arr-edge)');
+  });
+  document.querySelectorAll('.fw-wt').forEach(t=>t.setAttribute('fill','#4e5875'));
+
+  function highlightNode(i, color) {
+    const node = document.querySelector(`.fw-n-${i}`);
+    if (!node) return;
+    node.querySelector('circle').setAttribute('stroke', color);
+    node.querySelector('circle').setAttribute('fill', color+'22');
+    node.querySelector('text').setAttribute('fill', color);
+  }
+  function highlightEdge(i,j,color) {
+    const e = document.querySelector(`.fw-e-${i}-${j}`);
+    const w = document.querySelector(`.fw-w-${i}-${j}`);
+    if (e) { e.setAttribute('stroke',color); e.setAttribute('marker-end','url(#arr-highlight)'); }
+    if (w) w.setAttribute('fill',color);
+  }
+
+  if (k>=0) highlightNode(k, '#ffd166');
+  if (selI>=0) highlightNode(selI, '#4a9eff');
+  if (selJ>=0) highlightNode(selJ, '#3dffa0');
+  if (selI>=0 && k>=0) highlightEdge(selI,k,'#4a9eff');
+  if (k>=0 && selJ>=0) highlightEdge(k,selJ,'#3dffa0');
+}
+
+function fwPlay()  { fwEngine.play(); }
+function fwPause() { fwEngine.pause(); }
+function fwStep(dir) {
+  if (dir > 0) { fwEngine.pause(); fwEngine.stepForward(); }
+  else fwEngine.stepBack();
+}
+function fwReset() {
+  fwEngine.reset();
+  $('fw-history').innerHTML='';
+  $('fw-explanation').innerHTML='Click <strong>Build</strong> then <strong>▶ Play</strong> or <strong>▶| Step</strong> to start the visualization.';
+  $('fw-dist-matrix').innerHTML='';
+  $('fw-pred-matrix').innerHTML='';
+  $('fw-recurrence').innerHTML='';
+  $('fw-k-label').textContent='k = —';
+  $('fw-cnt-k').textContent='0';
+  $('fw-cnt-cells').textContent='0';
+  $('fw-cnt-updates').textContent='0';
+  $('fw-cnt-neg').textContent='None';
+  highlightPC('fw-pseudocode',-1);
+}
+
+// ============================================================
+// PART 2: PARALLEL MERGE SORT
+// ============================================================
+const msEngine = new PlaybackEngine('ms');
+let msStepsData = [];
+
+const msPseudoLines = [
+  'function ParallelMergeSort(A, lo, hi):',
+  '  if hi - lo <= 1: return A[lo..hi]  // base case',
+  '  mid = (lo + hi) / 2',
+  '  // Run both halves in parallel',
+  '  parallel:',
+  '    L = ParallelMergeSort(A, lo, mid)',
+  '    R = ParallelMergeSort(A, mid, hi)',
+  '  return ParallelMerge(L, R)',
+  '',
+  'function ParallelMerge(L, R):',
+  '  for each x in L (in parallel):',
+  '    rank_in_R = BinarySearch(x, R)  // O(log n)',
+  '    pos[x] = index_in_L(x) + rank_in_R',
+  '  for each y in R (in parallel):',
+  '    rank_in_L = BinarySearch(y, L)  // O(log n)',
+  '    pos[y] = index_in_R(y) + rank_in_L',
+  '  place elements at their computed positions',
+];
+const msPseudoTips = [
+  'Parallel merge sort entry: sort subarray A[lo..hi]',
+  'Base case: single element is already sorted',
+  'Find midpoint to split array into two halves',
+  'Both recursive calls happen simultaneously on different processors',
+  'Fork: spawn parallel tasks',
+  'Left half sorted on P0..P(n/2-1)',
+  'Right half sorted on P(n/2)..P(n-1)',
+  'After both complete, merge the sorted halves',
+  '',
+  'Parallel merge using ranking',
+  'Each element of L independently finds its position',
+  'Binary search in R gives rank of x among R elements — O(log n)',
+  'Final position = position in L + count of R elements less than x',
+  'Each element of R independently finds its position',
+  'Binary search in L gives rank of y among L elements — O(log n)',
+  'Final position = position in R + count of L elements less than y',
+  'All placements happen in parallel — O(1) time'
+];
+
+buildPseudocode('ms-pseudocode', msPseudoLines, msPseudoTips);
+
+const MS_PRESETS = [
+  [8, 3, 1, 7, 4, 9, 2, 6],
+  [1, 3, 5, 2, 4, 6, 8, 7],
+  [9, 8, 7, 6, 5, 4, 3, 2],
+  [15,3,9,1,7,12,4,8,2,11,6,14,5,10,13,16]
+];
+
+function msPreset(idx) {
+  $('ms-input').value = MS_PRESETS[idx].join(' ');
+  msReset();
+}
+
+function msParseInput() {
+  const arr = $('ms-input').value.trim().split(/\s+/).map(Number);
+  if (arr.some(isNaN)||arr.length<2||arr.length>16) {
+    $('ms-input-error').textContent='Enter 2-16 integers'; return null;
+  }
+  $('ms-input-error').textContent='';
+  return arr;
+}
+
+function msBuild() {
+  const arr = msParseInput();
+  if (!arr) return;
+  const procs = Math.max(1, Math.min(8, parseInt($('ms-procs').value)||4));
+  msStepsData = [];
+  $('ms-history').innerHTML='';
+
+  const n = arr.length;
+  let cntComp=0, cntBs=0, cntPlace=0;
+  const logn = Math.ceil(Math.log2(n));
+
+  // Build recursion tree structure
+  const treeNodes = [];
+  function buildTree(lo, hi, depth, parentId) {
+    const id = treeNodes.length;
+    treeNodes.push({id, lo, hi, depth, parentId, state:'pending'});
+    if (hi - lo > 1) {
+      const mid = Math.floor((lo+hi)/2);
+      const l = buildTree(lo, mid, depth+1, id);
+      const r = buildTree(mid, hi, depth+1, id);
+      treeNodes[id].left = l;
+      treeNodes[id].right = r;
+    }
+    return id;
+  }
+  buildTree(0, n, 0, -1);
+
+  // Generate steps via simulation
+  let currentArr = [...arr];
+  const sortedSubarrays = {}; // nodeId -> sorted array
+
+  function sortNode(nodeId) {
+    const node = treeNodes[nodeId];
+    const {lo, hi, depth} = node;
+    if (hi - lo <= 1) {
+      sortedSubarrays[nodeId] = currentArr.slice(lo, hi);
+      node.state = 'sorted';
+      msStepsData.push({
+        type:'base',pcLine:1,
+        nodeId, lo, hi, depth,
+        arr: [...currentArr],
+        highlights: Array(n).fill(0).map((_,i)=> i>=lo&&i<hi?'split':'idle'),
+        msg:`Base case: [${currentArr.slice(lo,hi).join(',')}] (1 element, already sorted).`,
+        phase:`Base case: [${lo}..${hi-1}]`,
+        cntComp, cntBs, cntPlace
+      });
+      return;
+    }
+    const mid = Math.floor((lo+hi)/2);
+
+    // Split step
+    msStepsData.push({
+      type:'split',pcLine:2,
+      nodeId, lo, hi, mid, depth,
+      arr: [...currentArr],
+      highlights: Array(n).fill(0).map((_,i)=>{
+        if(i>=lo&&i<mid) return 'left';
+        if(i>=mid&&i<hi) return 'right';
+        return 'idle';
+      }),
+      msg:`Splitting [${lo}..${hi-1}] into [${lo}..${mid-1}] and [${mid}..${hi-1}] — running in parallel.`,
+      phase:`Split [${lo}..${hi-1}]`,
+      cntComp, cntBs, cntPlace
+    });
+
+    // Sort children
+    sortNode(node.left);
+    sortNode(node.right);
+
+    // Merge step
+    const L = sortedSubarrays[node.left];
+    const R = sortedSubarrays[node.right];
+    const merged = [];
+    const positions = new Array(hi-lo);
+
+    // Compute rankings
+    for (let li=0;li<L.length;li++) {
+      let rank=0;
+      for (let ri=0;ri<R.length;ri++) {
+        if(R[ri]<L[li]) rank++;
+        cntComp++;
+      }
+      cntBs++;
+      positions[li] = li + rank;
+    }
+    for (let ri=0;ri<R.length;ri++) {
+      let rank=0;
+      for (let li=0;li<L.length;li++) {
+        if(L[li]<=R[ri]) rank++;
+        cntComp++;
+      }
+      cntBs++;
+      positions[L.length+ri] = ri + rank;
+    }
+
+    // Place
+    const result = new Array(hi-lo);
+    [...L,...R].forEach((v,i)=>{ result[positions[i]]=v; cntPlace++; });
+    for (let x=0;x<result.length;x++) currentArr[lo+x]=result[x];
+    sortedSubarrays[nodeId] = [...result];
+
+    msStepsData.push({
+      type:'merge',pcLine:7,
+      nodeId, lo, hi, mid, depth,
+      arr: [...currentArr],
+      highlights: Array(n).fill(0).map((_,i)=> i>=lo&&i<hi?'merge':'idle'),
+      msg:`Parallel merge of [${L.join(',')}] and [${R.join(',')}] → [${result.join(',')}]. Each element used binary search to find its final position.`,
+      phase:`Merge [${lo}..${hi-1}]`,
+      cntComp, cntBs, cntPlace,
+      L, R, result
+    });
+    node.state='sorted';
+  }
+
+  sortNode(0);
+
+  // Final step
+  msStepsData.push({
+    type:'done',pcLine:-1,
+    arr:[...currentArr],
+    highlights:Array(n).fill('done'),
+    msg:`Sorting complete! Array: [${currentArr.join(', ')}]`,
+    phase:'Done',
+    cntComp,cntBs,cntPlace
+  });
+
+  // Wire apply
+  const W = Math.round(n * logn * logn);
+  const D = logn * logn;
+  const p = procs;
+  const Tp = Math.ceil(W/p + D);
+
+  $('ms-cnt-w').textContent = 'O('+n+'·log²'+n+')≈'+W;
+  $('ms-cnt-d').textContent = 'O(log²'+n+')≈'+D;
+  $('ms-cnt-tp').textContent = `≤${W}/${p}+${D}=${Tp}`;
+
+  msStepsData.forEach((step,idx)=>{
+    step.apply = () => msApplyStep(step,idx,treeNodes,n,p,W,D,Tp);
+  });
+
+  msEngine.setSteps(msStepsData);
+  msDrawTree(treeNodes, n);
+  msDrawGantt(n, procs, logn);
+  msBrentDisplay(W,D,p,Tp);
+  msDrawArray(arr, Array(n).fill('idle'), $('ms-array-svg'));
+  $('ms-explanation').textContent='Ready! Press Play or Step.';
+}
+
+function msApplyStep(step, idx, treeNodes, n, p, W, D, Tp) {
+  highlightPC('ms-pseudocode', step.pcLine);
+  $('ms-explanation').innerHTML = step.msg;
+  $('ms-phase-label').textContent = step.phase||'';
+  $('ms-cnt-depth').textContent = step.depth||0;
+  $('ms-cnt-comp').textContent = step.cntComp;
+  $('ms-cnt-bs').textContent = step.cntBs;
+  $('ms-cnt-place').textContent = step.cntPlace;
+
+  msDrawArray(step.arr, step.highlights, $('ms-array-svg'));
+  msHighlightTree(treeNodes, step.nodeId, step.type);
+
+  addHistoryRow('ms-history', [idx+1, step.phase||'—', step.lo!==undefined?`[${step.lo}..${(step.hi||1)-1}]`:'—', step.type], idx, i=>msEngine.jumpTo(i));
+  markHistoryCurrent('ms-history', idx);
+}
+
+function msDrawArray(arr, highlights, svg) {
+  const n=arr.length, W=700, H=200;
+  const maxV = Math.max(...arr,1);
+  const bw = Math.floor((W-40)/n)-2;
+  const bwSafe = Math.max(bw,2);
+  svg.innerHTML='';
+  const colorMap = {idle:'#252d42',left:'#4a9eff',right:'#3dffa0',merge:'#ffd166',done:'#b87fff',split:'#ff9f4a',sorted:'#3dffa0'};
+  arr.forEach((v,i)=>{
+    const x = 20+i*(bwSafe+2);
+    const bh = Math.max(10,Math.round(v/maxV*(H-40)));
+    const y = H-10-bh;
+    const col = colorMap[highlights[i]]||'#252d42';
+    const rect=createSVGEl('rect');
+    rect.setAttribute('x',x); rect.setAttribute('y',y);
+    rect.setAttribute('width',bwSafe); rect.setAttribute('height',bh);
+    rect.setAttribute('fill',col); rect.setAttribute('rx','2');
+    svg.appendChild(rect);
+    if (bwSafe>16) {
+      const t=createSVGEl('text');
+      t.setAttribute('x',x+bwSafe/2); t.setAttribute('y',H-2);
+      t.setAttribute('text-anchor','middle'); t.setAttribute('fill','#8a94b0');
+      t.setAttribute('font-size','10'); t.textContent=v;
+      svg.appendChild(t);
+    }
+  });
+}
+
+function msDrawTree(treeNodes, n) {
+  const svg=$('ms-tree-svg');
+  const W=700,H=220;
+  svg.innerHTML='';
+  const maxDepth = Math.max(...treeNodes.map(nd=>nd.depth));
+  const levelCounts={};
+  treeNodes.forEach(nd=>{ levelCounts[nd.depth]=(levelCounts[nd.depth]||0)+1; });
+
+  const positions = {};
+  function calcPos(id) {
+    const nd=treeNodes[id];
+    const count=levelCounts[nd.depth]||1;
+    const levelNodes=treeNodes.filter(n=>n.depth===nd.depth);
+    const posInLevel=levelNodes.indexOf(nd);
+    const x = 40 + posInLevel*(W-80)/Math.max(count-1,1);
+    const y = 30 + nd.depth*(H-60)/(maxDepth||1);
+    positions[id]={x,y};
+    if (nd.left!==undefined) calcPos(nd.left);
+    if (nd.right!==undefined) calcPos(nd.right);
+  }
+  if (treeNodes.length>0) calcPos(0);
+
+  // Edges
+  treeNodes.forEach(nd=>{
+    if (nd.parentId>=0) {
+      const pp=positions[nd.parentId], cp=positions[nd.id];
+      if (!pp||!cp) return;
+      const line=createSVGEl('line');
+      line.setAttribute('x1',pp.x); line.setAttribute('y1',pp.y);
+      line.setAttribute('x2',cp.x); line.setAttribute('y2',cp.y);
+      line.setAttribute('stroke','#252d42'); line.setAttribute('stroke-width','1');
+      line.setAttribute('class',`ms-tree-edge ms-te-${nd.id}`);
+      svg.appendChild(line);
+    }
+  });
+
+  // Nodes
+  treeNodes.forEach(nd=>{
+    const pos=positions[nd.id]; if(!pos) return;
+    const g=createSVGEl('g'); g.setAttribute('class',`ms-tree-node ms-tn-${nd.id}`);
+    const r=createSVGEl('rect');
+    const label=`[${nd.lo}..${nd.hi-1}]`;
+    const rw=Math.max(40,label.length*6+8), rh=18;
+    r.setAttribute('x',pos.x-rw/2); r.setAttribute('y',pos.y-rh/2);
+    r.setAttribute('width',rw); r.setAttribute('height',rh); r.setAttribute('rx','4');
+    r.setAttribute('fill','#161c2a'); r.setAttribute('stroke','#3a4560'); r.setAttribute('stroke-width','1.5');
+    const t=createSVGEl('text');
+    t.setAttribute('x',pos.x); t.setAttribute('y',pos.y+4);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('fill','#8a94b0');
+    t.setAttribute('font-size','9'); t.setAttribute('font-weight','700');
+    t.textContent=label;
+    g.appendChild(r); g.appendChild(t); svg.appendChild(g);
+  });
+}
+
+function msHighlightTree(treeNodes, nodeId, type) {
+  const colorMap={split:'#ff9f4a',merge:'#3dffa0',base:'#4a9eff',done:'#b87fff'};
+  treeNodes.forEach(nd=>{
+    const el=document.querySelector(`.ms-tn-${nd.id} rect`);
+    const te=document.querySelector(`.ms-tn-${nd.id} text`);
+    if(!el) return;
+    if(nd.id===nodeId){
+      const col=colorMap[type]||'#ffd166';
+      el.setAttribute('stroke',col); el.setAttribute('fill',col+'22');
+      if(te) te.setAttribute('fill',col);
+    } else if(nd.state==='sorted'){
+      el.setAttribute('stroke','#b87fff'); el.setAttribute('fill','rgba(184,127,255,0.1)');
+      if(te) te.setAttribute('fill','#b87fff');
+    } else {
+      el.setAttribute('stroke','#3a4560'); el.setAttribute('fill','#161c2a');
+      if(te) te.setAttribute('fill','#8a94b0');
+    }
+  });
+}
+
+function msDrawGantt(n, p, logn) {
+  const steps = logn*2;
+  const container=$('ms-gantt');
+  let html='';
+  for(let proc=0;proc<p;proc++){
+    html+=`<div class="gantt-row"><span class="gantt-label">P${proc}</span><div class="gantt-bar-area">`;
+    for(let t=0;t<steps;t++){
+      const active=t<logn && proc<Math.ceil(p*Math.min(1,(t+1)/logn));
+      const merge=t>=logn && proc===0;
+      const cls=merge?'merge':active?'active':'idle';
+      html+=`<div class="gantt-cell ${cls}" title="P${proc}, t=${t}"></div>`;
+    }
+    html+=`</div></div>`;
+  }
+  container.innerHTML=html;
+}
+
+function msBrentDisplay(W,D,p,Tp){
+  $('ms-brent').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;">
+      <div class="counter-card"><div class="counter-label">Work W</div><div class="counter-value" style="font-size:14px">${W}</div></div>
+      <div class="counter-card"><div class="counter-label">Span D</div><div class="counter-value" style="font-size:14px">${D}</div></div>
+      <div class="counter-card"><div class="counter-label">Processors p</div><div class="counter-value" style="font-size:14px">${p}</div></div>
+    </div>
+    <div class="highlight-box">
+      <strong>Brent's Theorem:</strong> T_p ≤ W/p + D
+      <span class="concept-formula">T_${p} ≤ ${W}/${p} + ${D} = ${Math.ceil(W/p)+D}</span>
+      <div style="margin-top:6px;font-size:11px;color:var(--text-muted);">More processors reduce W/p but D (the critical path) is a fixed lower bound. Optimal p ≈ W/D ≈ ${Math.ceil(W/D)} processors.</div>
+    </div>`;
+}
+
+function msPlay()  { msEngine.play(); }
+function msPause() { msEngine.pause(); }
+function msStep(dir) { if (dir > 0) { msEngine.pause(); msEngine.stepForward(); } else msEngine.stepBack(); }
+function msReset() {
+  msEngine.reset();
+  $('ms-history').innerHTML='';
+  $('ms-explanation').textContent='Click Build then Play to start.';
+  $('ms-phase-label').textContent='';
+  ['ms-cnt-depth','ms-cnt-comp','ms-cnt-bs','ms-cnt-place'].forEach(id=>$(id).textContent='0');
+  $('ms-cnt-w').textContent='—'; $('ms-cnt-d').textContent='—'; $('ms-cnt-tp').textContent='—';
+  highlightPC('ms-pseudocode',-1);
+}
+
+// ============================================================
+// PART 3: DIFFIE-HELLMAN
+// ============================================================
+const dhEngine = new PlaybackEngine('dh');
+let dhStepsData = [];
+
+const dhPseudoLines = [
+  '// Public: prime p, generator g',
+  'Agree on public prime p and generator g',
+  '',
+  '// Alice',
+  'Alice chooses secret a (private)',
+  'A = g^a mod p              // Alice\'s public key',
+  'Alice sends A over public channel',
+  '',
+  '// Bob',
+  'Bob chooses secret b (private)',
+  'B = g^b mod p              // Bob\'s public key',
+  'Bob sends B over public channel',
+  '',
+  '// Shared secret',
+  'Alice computes: s = B^a mod p',
+  'Bob computes:   s = A^b mod p',
+  '// Both get g^(ab) mod p — the shared secret',
+  'assert Alice_s == Bob_s   // same shared secret ✓',
+];
+const dhPseudoTips = [
+  'p and g are public knowledge — anyone can see them',
+  'p must be a large prime; g is a generator (primitive root) of Z_p*',
+  '',
+  'Alice\'s private computations',
+  'a is chosen randomly; it must stay secret forever',
+  'Modular exponentiation: O(log a) multiplications using square-and-multiply',
+  'A = g^a mod p is public — Eve sees this but cannot recover a (DLP)',
+  '',
+  'Bob\'s private computations',
+  'b is chosen randomly and kept secret',
+  'B = g^b mod p computed similarly',
+  'B is transmitted publicly — Eve sees it',
+  '',
+  'Both parties compute the same secret independently',
+  'Alice uses B (Bob\'s public key) raised to her own secret a',
+  'Bob uses A (Alice\'s public key) raised to his own secret b',
+  'Both equal g^(ab) mod p by rules of modular arithmetic',
+  'Shared secret established! Can be used as symmetric key.'
+];
+
+buildPseudocode('dh-pseudocode', dhPseudoLines, dhPseudoTips);
+
+const DH_PRESETS = [
+  {p:23,g:5,a:6,b:15},
+  {p:17,g:3,a:7,b:11},
+  {p:31,g:7,a:12,b:18},
+  {p:47,g:5,a:10,b:22}
+];
+
+function dhPreset(idx) {
+  const pr=DH_PRESETS[idx];
+  $('dh-p').value=pr.p; $('dh-g').value=pr.g;
+  $('dh-a').value=pr.a; $('dh-b').value=pr.b;
+  dhReset();
+}
+
+function isPrime(n) {
+  if(n<2) return false;
+  for(let i=2;i<=Math.sqrt(n);i++) if(n%i===0) return false;
+  return true;
+}
+
+function modPow(base, exp, mod) {
+  let result=1; base=base%mod;
+  while(exp>0){
+    if(exp%2===1) result=result*base%mod;
+    exp=Math.floor(exp/2);
+    base=base*base%mod;
+  }
+  return result;
+}
+
+function sqmSteps(base, exp, mod) {
+  const steps=[];
+  let sq=base%mod, result=1;
+  let sqCount=0, mulCount=0;
+  const bits=exp.toString(2).split('').reverse();
+  bits.forEach((bit,i)=>{
+    const line=`bit ${i} (${bit}): sq=${sq}, result=${result}`;
+    if(bit==='1'){ result=result*sq%mod; mulCount++; }
+    steps.push({bit,sq,result,i,mulCount,sqCount});
+    if(i<bits.length-1){sq=sq*sq%mod; sqCount++;}
+  });
+  return {steps, sqCount, mulCount, final:result};
+}
+
+function dhParseInput() {
+  const p=parseInt($('dh-p').value), g=parseInt($('dh-g').value);
+  const a=parseInt($('dh-a').value), b=parseInt($('dh-b').value);
+  $('dh-input-error').textContent='';
+  $('dh-input-ok').style.display='none';
+  if(!isPrime(p)) { $('dh-input-error').textContent='p must be prime'; return null; }
+  if(g<2||g>=p) { $('dh-input-error').textContent='g must be 2 ≤ g < p'; return null; }
+  if(a<1||a>=p) { $('dh-input-error').textContent='a must be 1 ≤ a < p'; return null; }
+  if(b<1||b>=p) { $('dh-input-error').textContent='b must be 1 ≤ b < p'; return null; }
+  $('dh-input-ok').style.display='flex';
+  return {p,g,a,b};
+}
+
+function dhBuild() {
+  const inp=dhParseInput();
+  if(!inp) return;
+  const {p,g,a,b}=inp;
+  dhStepsData=[];
+  $('dh-history').innerHTML='';
+  let cntSq=0, cntMul=0, cntMsg=0;
+
+  const A=modPow(g,a,p);
+  const B=modPow(g,b,p);
+  const Ka=modPow(B,a,p);
+  const Kb=modPow(A,b,p);
+  const sqmA=sqmSteps(g,a,p);
+  const sqmB=sqmSteps(g,b,p);
+  cntSq=sqmA.sqCount+sqmB.sqCount;
+  cntMul=sqmA.mulCount+sqmB.mulCount;
+
+  // Show square-and-multiply immediately
+  dhShowSqm(sqmA.steps,g,a,p,'dh-sqm-alice');
+  dhShowSqm(sqmB.steps,g,b,p,'dh-sqm-bob');
+  dhDlpViz(g,p,$('dh-dlp-viz'));
+
+  function pushStep(st) { dhStepsData.push(st); }
+
+  // Step: agree public params
+  pushStep({pcLine:1,actor:'Both',action:'Public params',value:`p=${p}, g=${g}`,
+    state:{p:true,g:true},cntSq:0,cntMul:0,cntMsg:0,
+    msg:`Public parameters agreed: prime p = ${p}, generator g = ${g}. Both Alice and Bob know these.`});
+
+  // Alice computes A
+  pushStep({pcLine:4,actor:'Alice',action:'Choose secret',value:`a=${a}`,
+    state:{p:true,g:true,a:true},cntSq:0,cntMul:0,cntMsg:0,
+    msg:`Alice chooses secret a = ${a}. This is kept private and never transmitted.`});
+  pushStep({pcLine:5,actor:'Alice',action:'Compute A',value:`A=g^a mod p=${g}^${a} mod ${p}=${A}`,
+    state:{p:true,g:true,a:true,A:true},cntSq:sqmA.sqCount,cntMul:sqmA.mulCount,cntMsg:0,
+    msg:`Alice computes A = g^a mod p = ${g}^${a} mod ${p} = ${A} using square-and-multiply.`});
+  pushStep({pcLine:6,actor:'Alice→',action:'Send A',value:`A=${A}`,
+    state:{p:true,g:true,a:true,A:true,sendA:true},cntSq:sqmA.sqCount,cntMul:sqmA.mulCount,cntMsg:1,
+    msg:`Alice sends A = ${A} over the public channel. Eve can see this, but cannot find a from g^a mod p (DLP).`});
+
+  // Bob computes B
+  pushStep({pcLine:9,actor:'Bob',action:'Choose secret',value:`b=${b}`,
+    state:{p:true,g:true,a:true,A:true,sendA:true,b:true},cntSq:sqmA.sqCount,cntMul:sqmA.mulCount,cntMsg:1,
+    msg:`Bob chooses secret b = ${b}. Kept private.`});
+  pushStep({pcLine:10,actor:'Bob',action:'Compute B',value:`B=g^b mod p=${g}^${b} mod ${p}=${B}`,
+    state:{p:true,g:true,a:true,A:true,sendA:true,b:true,B:true},cntSq:sqmA.sqCount+sqmB.sqCount,cntMul:sqmA.mulCount+sqmB.mulCount,cntMsg:1,
+    msg:`Bob computes B = g^b mod p = ${g}^${b} mod ${p} = ${B} using square-and-multiply.`});
+  pushStep({pcLine:11,actor:'Bob→',action:'Send B',value:`B=${B}`,
+    state:{p:true,g:true,a:true,A:true,sendA:true,b:true,B:true,sendB:true},cntSq:sqmA.sqCount+sqmB.sqCount,cntMul:sqmA.mulCount+sqmB.mulCount,cntMsg:2,
+    msg:`Bob sends B = ${B} publicly. Eve now knows p, g, A=${A}, B=${B} but still cannot find the shared secret.`});
+
+  // Shared secrets
+  pushStep({pcLine:14,actor:'Alice',action:'Compute secret',value:`Ka=B^a mod p=${B}^${a} mod ${p}=${Ka}`,
+    state:{p:true,g:true,a:true,A:true,sendA:true,b:true,B:true,sendB:true,Ka:true},cntSq,cntMul,cntMsg:2,
+    msg:`Alice computes shared secret = B^a mod p = ${B}^${a} mod ${p} = ${Ka}.`});
+  pushStep({pcLine:15,actor:'Bob',action:'Compute secret',value:`Kb=A^b mod p=${A}^${b} mod ${p}=${Kb}`,
+    state:{p:true,g:true,a:true,A:true,sendA:true,b:true,B:true,sendB:true,Ka:true,Kb:true},cntSq,cntMul,cntMsg:2,
+    msg:`Bob computes shared secret = A^b mod p = ${A}^${b} mod ${p} = ${Kb}.`});
+  pushStep({pcLine:17,actor:'Both',action:'Verify',value:`${Ka}==${Kb} ✓`,
+    state:{p:true,g:true,a:true,A:true,sendA:true,b:true,B:true,sendB:true,Ka:true,Kb:true,done:true},cntSq,cntMul,cntMsg:2,
+    msg:`✓ Shared secret established! Both Alice and Bob computed ${Ka} = g^(${a}×${b}) mod ${p}. This is now their symmetric key.`});
+
+  dhStepsData.forEach((step,idx)=>{
+    step.apply=()=>dhApplyStep(step,idx,{p,g,a,b,A,B,Ka,Kb});
+  });
+
+  dhEngine.setSteps(dhStepsData);
+  dhRenderProtocol({p,g},{},false);
+  $('dh-explanation').textContent='Ready! Press Play or Step.';
+}
+
+function dhApplyStep(step, idx, vals) {
+  const {p,g,a,b,A,B,Ka,Kb}=vals;
+  const st=step.state;
+
+  highlightPC('dh-pseudocode', step.pcLine);
+  $('dh-explanation').innerHTML=step.msg;
+  $('dh-cnt-sq').textContent=step.cntSq;
+  $('dh-cnt-mul').textContent=step.cntMul;
+  $('dh-cnt-msg').textContent=step.cntMsg;
+  $('dh-cnt-match').textContent=st.done?(Ka===Kb?'✓ YES':'✗ NO'):'—';
+  $('dh-cnt-match').style.color=st.done?(Ka===Kb?'var(--accent-green)':'var(--accent-red)'):'var(--text-muted)';
+
+  // Eve panel
+  ['dh-eve-p','dh-eve-g','dh-eve-A','dh-eve-B'].forEach(id=>$(id).style.opacity='0.3');
+  if(st.p) {$('dh-eve-p').style.opacity='1'; $('dh-eve-p').textContent=`p = ${p}`;}
+  if(st.g) {$('dh-eve-g').style.opacity='1'; $('dh-eve-g').textContent=`g = ${g}`;}
+  if(st.sendA) {$('dh-eve-A').style.opacity='1'; $('dh-eve-A').textContent=`A = g^a mod p = ${A}`;}
+  if(st.sendB) {$('dh-eve-B').style.opacity='1'; $('dh-eve-B').textContent=`B = g^b mod p = ${B}`;}
+
+  // Arrows
+  $('dh-arrow-ag').style.opacity = st.sendA?'1':'0.2';
+  $('dh-arrow-bg').style.opacity = st.sendB?'1':'0.2';
+
+  // Values
+  $('dh-v-a').textContent = st.a?a:'—';
+  $('dh-v-A').textContent = st.A?A:'—';
+  $('dh-v-Balice').textContent = st.sendB?B:'—';
+  $('dh-v-Ka').textContent = st.Ka?Ka:'—';
+  $('dh-v-b').textContent = st.b?b:'—';
+  $('dh-v-B').textContent = st.B?B:'—';
+  $('dh-v-Abob').textContent = st.sendA?A:'—';
+  $('dh-v-Kb').textContent = st.Kb?Kb:'—';
+
+  if(st.done) {
+    $('dh-shared-result').style.display='block';
+    $('dh-shared-val').textContent=Ka;
+  } else {
+    $('dh-shared-result').style.display='none';
+  }
+
+  addHistoryRow('dh-history',[idx+1,step.actor,step.action,step.value],idx,i=>dhEngine.jumpTo(i));
+  markHistoryCurrent('dh-history',idx);
+}
+
+function dhRenderProtocol({p,g}, state, done) {
+  // Reset
+  ['dh-v-a','dh-v-A','dh-v-Balice','dh-v-Ka',
+   'dh-v-b','dh-v-B','dh-v-Abob','dh-v-Kb'].forEach(id=>$(id).textContent='—');
+  $('dh-shared-result').style.display='none';
+}
+
+function dhShowSqm(steps, base, exp, mod, containerId) {
+  const el=$(containerId);
+  let html=`<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Computing ${base}^${exp} mod ${mod}:</div>`;
+  html+=`<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Binary: ${exp.toString(2)}</div>`;
+  steps.forEach(s=>{
+    html+=`<div class="sqm-row">
+      <span class="sqm-bit">bit${s.i}=${s.bit}</span>
+      <span class="sqm-op">${s.bit==='1'?'multiply':'skip'}</span>
+      <span class="sqm-val">r=${s.result}, sq=${s.sq}</span>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function dhDlpViz(g, p, container) {
+  const size = Math.min(p-1, 12);
+  let html='<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Powers of g mod p (g=' + g + ', p=' + p + '):</div>';
+  html+='<div style="display:flex;flex-wrap:wrap;gap:4px;">';
+  for(let x=1;x<=size;x++){
+    const y=modPow(g,x,p);
+    html+=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:4px;padding:3px 7px;font-family:var(--mono);font-size:11px;">
+      <span style="color:var(--text-muted)">${g}^${x}=</span><span style="color:var(--accent-cyan)">${y}</span>
+    </div>`;
+  }
+  if(p-1>size) html+=`<span style="color:var(--text-muted);font-size:11px;padding:4px;">...</span>`;
+  html+='</div>';
+  html+=`<div style="margin-top:8px;font-size:11px;color:var(--text-muted);">
+    Given g^x mod p, finding x requires checking all powers — no shortcut for large p.
+  </div>`;
+  container.innerHTML=html;
+}
+
+function dhPlay()  { dhEngine.play(); }
+function dhPause() { dhEngine.pause(); }
+function dhStep(dir) { if (dir > 0) { dhEngine.pause(); dhEngine.stepForward(); } else dhEngine.stepBack(); }
+function dhReset() {
+  dhEngine.reset();
+  $('dh-history').innerHTML='';
+  $('dh-explanation').textContent='Click Build then Play to start.';
+  dhRenderProtocol({},{},false);
+  ['dh-cnt-sq','dh-cnt-mul','dh-cnt-msg'].forEach(id=>$(id).textContent='0');
+  $('dh-cnt-match').textContent='—';
+  $('dh-arrow-ag').style.opacity='0.2';
+  $('dh-arrow-bg').style.opacity='0.2';
+  ['dh-eve-p','dh-eve-g','dh-eve-A','dh-eve-B'].forEach(id=>{$(id).style.opacity='0.3';});
+  highlightPC('dh-pseudocode',-1);
+}
+
+// ============================================================
+// SVG HELPER
+// ============================================================
+function createSVGEl(tag) {
+  return document.createElementNS('http://www.w3.org/2000/svg', tag);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+// Pre-validate DH params on load
+$('dh-p').addEventListener('input', dhParseInput);
+$('dh-g').addEventListener('input', dhParseInput);
+$('dh-a').addEventListener('input', dhParseInput);
+$('dh-b').addEventListener('input', dhParseInput);
+dhParseInput();
+
+// Initialize displays
+fwDrawGraphSVG(4, [
+  [0,3,8,Infinity],[Infinity,0,2,6],[Infinity,Infinity,0,1],[Infinity,Infinity,Infinity,0]
+]);
+msDrawArray([8,3,1,7,4,9,2,6], Array(8).fill('idle'), $('ms-array-svg'));
+msDrawTree([], 8);
+</script>
+</body>
+</html>
